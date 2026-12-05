@@ -1,2 +1,111 @@
-# pet-adoption-watcher
-Automated pet adoption watcher &amp; alert system powered by GitHub Actions (extensible multi-shelter architecture)
+# Pet Adoption Watcher
+
+Automated, zero-cost pet adoption monitor powered by **GitHub Actions** and pure Python 3 (no third-party dependencies).
+
+Currently configured to monitor **Seattle Humane** for **orange female cats under 1 year old** every 30 minutes, and designed with a modular provider + notifier architecture so you can easily add more shelters and adoption websites later.
+
+---
+
+## How It Works
+
+1. Every 30 minutes, `.github/workflows/watch.yml` runs `python3 main.py`.
+2. Each enabled shelter in `config.json` is fetched via its provider (`src/providers/`).
+   - **Seattle Humane** is monitored via its real-time upstream **24Petconnect** feed (`PP1141`, updated every ~2 minutes) and links directly to `https://www.seattlehumane.org/pet-detail?pet=<ID>`.
+3. Every candidate matching species, sex, age, and coat color is checked against `data/seen_pets.json`.
+4. For any **new** matching pet, the watcher:
+   - Opens a **GitHub Issue** with the pet's photo, age, coat color, and direct Seattle Humane link (GitHub emails you automatically).
+   - Optionally sends instant push notifications via **ntfy.sh**, **Discord**, or **Slack** if secrets are configured.
+   - Commits `data/seen_pets.json` so you won't get duplicate alerts for the same pet.
+
+---
+
+## Getting Email / Push Alerts
+
+### 1. GitHub Issue Email Alerts (Works Automatically)
+Make sure you are watching this repository so GitHub emails you when a new Issue is opened:
+- Click **Watch** (top right of this repo) → **All Activity**.
+- Check your email notification preferences at `https://github.com/settings/notifications`.
+
+### 2. Optional: Instant Phone Push Notifications via `ntfy.sh` (Free, 30 Seconds)
+1. Install the free **ntfy** app on iOS/Android (or use `https://ntfy.sh`).
+2. Subscribe to a hard-to-guess topic name (e.g., `my-orange-cat-alerts-9f4k2`).
+3. In this repo, go to **Settings → Secrets and variables → Actions → New repository secret**:
+   - Name: `NTFY_TOPIC`
+   - Value: your topic name
+
+### 3. Optional: Discord or Slack
+Add a Repository Secret named `DISCORD_WEBHOOK_URL` or `SLACK_WEBHOOK_URL`.
+
+---
+
+## Customizing Search Criteria (`config.json`)
+
+Edit `config.json` directly in GitHub:
+
+```json
+"criteria": {
+  "species": ["cat"],
+  "sex": ["female"],
+  "max_age_months": 12,
+  "color_keywords": ["orange", "ginger", "buff", "apricot", "marmalade"],
+  "exclude_color_keywords": []
+}
+```
+
+- **Want pure orange / orange tabby only (exclude calicos / orange-and-white)?**
+  Set:
+  ```json
+  "exclude_color_keywords": ["white", "grey", "gray", "black", "brown", "calico", "tortie"]
+  ```
+- **Want to include orange & white, but skip grey/black calicos?**
+  Set:
+  ```json
+  "exclude_color_keywords": ["grey", "gray", "black", "brown"]
+  ```
+
+---
+
+## Expanding to Other Shelters & Sites
+
+### Option A: Add Any Other 24Petconnect Shelter (No Code Needed)
+Many shelters use 24Petconnect (PetPoint/Petango). Just add another object under `"shelters"` in `config.json`:
+
+```json
+{
+  "id": "another_shelter",
+  "name": "Another Local Shelter",
+  "provider": "24petconnect",
+  "enabled": true,
+  "config": {
+    "shelter_code": "SHELTER_CODE_HERE",
+    "animal_types": ["CAT"],
+    "shelter_info": "Optional address / hours shown in alerts"
+  }
+}
+```
+
+### Option B: Add a Completely Different Website / Platform
+1. Create a new provider in `src/providers/<site_name>.py` subclassing `ShelterProvider` (`src/providers/base.py`) and returning normalized `Pet` objects (`src/models.py`).
+2. Register your provider in `PROVIDER_REGISTRY` inside `src/providers/__init__.py`.
+3. Add the shelter entry to `config.json` with `"provider": "<site_name>"`.
+
+All filtering (`src/filters.py`), deduplication (`data/seen_pets.json`), and alert channels (`src/notifiers/`) work automatically for every new provider!
+
+---
+
+## Local Testing
+
+```bash
+# Run unit tests
+python3 -m unittest discover -s tests -v
+
+# Dry-run against live shelters without sending alerts or modifying state
+python3 main.py --dry-run
+```
+
+---
+
+## Good to Know
+
+- **GitHub 60-day inactivity rule:** GitHub automatically pauses scheduled workflows in repositories with no commits for 60 days. Whenever a new match updates `data/seen_pets.json`, the timer resets; otherwise you can re-enable the workflow under the **Actions** tab with one click.
+- **Seattle Humane adoption tip:** Adoptions are walk-in, first-come first-served (Tuesday–Sunday, 12pm–6pm at 13212 SE Eastgate Way, Bellevue, WA).

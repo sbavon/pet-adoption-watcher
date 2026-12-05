@@ -1,0 +1,137 @@
+"""Unit tests for pet-adoption-watcher."""
+
+from __future__ import annotations
+
+import tempfile
+import unittest
+from pathlib import Path
+
+from src.age_parser import parse_age_months
+from src.filters import matches_color_criteria, matches_criteria
+from src.models import Pet, SearchCriteria
+from src.providers.petconnect24 import extract_color_from_description
+from src.state import SeenPetsStore
+
+
+class TestAgeParser(unittest.TestCase):
+    def test_months_and_years(self) -> None:
+        self.assertEqual(parse_age_months("7 months old"), 7.0)
+        self.assertEqual(parse_age_months("1 month old"), 1.0)
+        self.assertEqual(parse_age_months("1 year old"), 12.0)
+        self.assertEqual(parse_age_months("1 year, 1 month old"), 13.0)
+        self.assertEqual(parse_age_months("8 years old"), 96.0)
+
+    def test_weeks_and_days(self) -> None:
+        weeks_8 = parse_age_months("8 weeks old")
+        self.assertIsNotNone(weeks_8)
+        self.assertLess(weeks_8, 2.0)
+        days_20 = parse_age_months("20 days old")
+        self.assertIsNotNone(days_20)
+        self.assertLess(days_20, 1.0)
+
+    def test_unknown(self) -> None:
+        self.assertIsNone(parse_age_months(""))
+        self.assertIsNone(parse_age_months("Unknown"))
+
+
+class TestColorExtraction(unittest.TestCase):
+    def test_petconnect24_descriptions(self) -> None:
+        self.assertEqual(
+            extract_color_from_description(
+                "My name is Kurama. I am a female, orange Domestic Shorthair mix.",
+                breed="Domestic Shorthair mix",
+            ),
+            "orange",
+        )
+        self.assertEqual(
+            extract_color_from_description(
+                "My name is Serena. I am a female, white and orange Domestic Shorthair mix.",
+                breed="Domestic Shorthair mix",
+            ),
+            "white and orange",
+        )
+        self.assertEqual(
+            extract_color_from_description(
+                "My name is Dolly Purrton. I am a female, grey and orange Domestic Mediumhair mix.",
+                breed="Domestic Mediumhair mix",
+            ),
+            "grey and orange",
+        )
+        self.assertEqual(
+            extract_color_from_description(
+                "My name is Hera. I am a female, grey and butterscotch Domestic Shorthair mix.",
+                breed="Domestic Shorthair mix",
+            ),
+            "grey and butterscotch",
+        )
+
+
+class TestFilters(unittest.TestCase):
+    def _pet(self, **overrides: object) -> Pet:
+        base = dict(
+            source_id="seattle_humane",
+            source_name="Seattle Humane",
+            pet_id="62161167",
+            name="Kurama",
+            species="cat",
+            sex="female",
+            age_text="7 months old",
+            age_months=7.0,
+            breed="Domestic Shorthair mix",
+            color="orange",
+            url="https://www.seattlehumane.org/pet-detail?pet=62161167",
+        )
+        base.update(overrides)
+        return Pet(**base)  # type: ignore[arg-type]
+
+    def test_matches_orange_female_kitten(self) -> None:
+        criteria = SearchCriteria(
+            species=["cat"],
+            sex=["female"],
+            max_age_months=12.0,
+            color_keywords=["orange", "ginger", "buff"],
+        )
+        self.assertTrue(matches_criteria(self._pet(), criteria))
+        self.assertFalse(matches_criteria(self._pet(sex="male"), criteria))
+        self.assertFalse(matches_criteria(self._pet(age_months=12.0), criteria))
+        self.assertFalse(matches_criteria(self._pet(color="black"), criteria))
+        self.assertFalse(matches_criteria(self._pet(color="grey and butterscotch"), criteria))
+
+    def test_exclude_color_keywords_for_pure_orange(self) -> None:
+        criteria = SearchCriteria(
+            color_keywords=["orange", "ginger", "buff"],
+            exclude_color_keywords=["white", "grey", "gray", "black", "brown"],
+        )
+        self.assertTrue(matches_color_criteria("orange", criteria))
+        self.assertFalse(matches_color_criteria("white and orange", criteria))
+        self.assertFalse(matches_color_criteria("grey and orange", criteria))
+
+
+class TestSeenState(unittest.TestCase):
+    def test_persist_and_reload(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            state_path = Path(tmpdir) / "seen_pets.json"
+            store = SeenPetsStore(state_path)
+            pet = Pet(
+                source_id="seattle_humane",
+                source_name="Seattle Humane",
+                pet_id="62161167",
+                name="Kurama",
+                species="cat",
+                sex="female",
+                age_text="7 months old",
+                age_months=7.0,
+                breed="Domestic Shorthair mix",
+                color="orange",
+                url="https://www.seattlehumane.org/pet-detail?pet=62161167",
+            )
+            self.assertFalse(store.is_seen(pet.uid))
+            store.mark_seen(pet)
+            store.save()
+
+            reloaded = SeenPetsStore(state_path)
+            self.assertTrue(reloaded.is_seen("seattle_humane:62161167"))
+
+
+if __name__ == "__main__":
+    unittest.main()
