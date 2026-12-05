@@ -14,6 +14,7 @@
       "enabled": true,
       "config": {
         "shelter_code": "PP1141",
+        "city": "Bellevue",
         "animal_types": ["CAT"],
         "detail_url_template": "https://www.seattlehumane.org/pet-detail?pet={pet_id}",
         "shelter_info": "13212 SE Eastgate Way, Bellevue, WA — Walk-in Tue-Sun 12pm-6pm (closed Mon), first-come first-served"
@@ -26,8 +27,43 @@
       "enabled": true,
       "config": {
         "shelter_code": "PP6177",
+        "city": "Seattle",
         "animal_types": ["CAT"],
         "shelter_info": "2061 15th Ave W, Seattle, WA — Walk-in Tue-Sun 1pm-5pm (waitlist opens 12:55pm; closed Mon). Foster cats: email sasfosteradoption@seattle.gov. All cats: https://www.seattle.gov/animal-shelter/find-an-animal/adopt/available-cats"
+      }
+    },
+    {
+      "id": "petsmart_charities_eastside",
+      "name": "PetSmart Charities Eastside",
+      "provider": "petsmart_charities",
+      "enabled": true,
+      "config": {
+        "zip_code": "98007",
+        "geo_range": 35,
+        "species": "cat",
+        "ages": ["kitten", "young"],
+        "color_ids": {
+          "54": "orange or red",
+          "55": "orange or red tabby"
+        },
+        "state": "WA",
+        "cities": [
+          "Bellevue",
+          "Woodinville",
+          "Kirkland",
+          "Redmond",
+          "Bothell",
+          "Issaquah",
+          "Sammamish",
+          "Mercer Island",
+          "Newcastle",
+          "Kenmore"
+        ],
+        "dedupe_against_sources": [
+          "seattle_humane",
+          "seattle_animal_shelter"
+        ],
+        "shelter_info": "PetSmart Charities / Adopt-a-Pet Eastside partner (covers PetSmart Woodinville, PetSmart Bellevue Overlake, Homeward Pet, MEOW Cat Rescue, and nearby Eastside rescues)"
       }
     }
   ],

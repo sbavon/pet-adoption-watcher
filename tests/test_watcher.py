@@ -249,5 +249,117 @@ class TestGitHubIssueFormatting(unittest.TestCase):
         )
 
 
+class TestPetSmartCharitiesProvider(unittest.TestCase):
+    def test_parse_cards_city_filter_and_no_photo(self) -> None:
+        from src.models import ShelterConfig
+        from src.providers.petsmart_charities import (
+            PetSmartCharitiesProvider,
+            parse_location_city_state,
+        )
+
+        self.assertEqual(parse_location_city_state("BELLEVUE WA"), ("Bellevue", "WA"))
+        self.assertEqual(parse_location_city_state("Kirkland, WA"), ("Kirkland", "WA"))
+
+        sample_html = """
+        <div class="adopt-a-pet-item pet-id-50206788 relative">
+          <img alt="adopt-pet" src="https://media.adoptapet.com/image/upload/f_auto,q_auto/no-id">
+          <a class="find-a-pet-link" href="https://petsmartcharities.org/adopt-a-pet/find-a-pet/results/50206788">Harley</a>
+          <p>A <span class="aap-pet-breed">Domestic Mediumhair</span> looking for a home in <span class="aap-location">BELLEVUE WA</span></p>
+        </div>
+        <div class="adopt-a-pet-item pet-id-46995182 relative">
+          <img alt="adopt-pet" src="https://media.adoptapet.com/image/upload/f_auto,q_auto/1281066488">
+          <a class="find-a-pet-link" href="https://petsmartcharities.org/adopt-a-pet/find-a-pet/results/46995182">Lynley Lou</a>
+          <p>A <span class="aap-pet-breed">Domestic Shorthair</span> looking for a home in <span class="aap-location">Kirkland WA</span></p>
+        </div>
+        <div class="adopt-a-pet-item pet-id-50202146 relative">
+          <img alt="adopt-pet" src="https://media.adoptapet.com/image/upload/f_auto,q_auto/1356604759">
+          <a class="find-a-pet-link" href="https://petsmartcharities.org/adopt-a-pet/find-a-pet/results/50202146">Freya</a>
+          <p>A <span class="aap-pet-breed">Domestic Shorthair</span> looking for a home in <span class="aap-location">Auburn WA</span></p>
+        </div>
+        """
+
+        shelter = ShelterConfig(
+            id="petsmart_charities_eastside",
+            name="PetSmart Charities Eastside",
+            provider="petsmart_charities",
+        )
+        provider = PetSmartCharitiesProvider(shelter)
+        pets = provider.parse_listing_page(
+            page_html=sample_html,
+            species="cat",
+            sex="female",
+            age_cat="kitten",
+            color_label="orange or red",
+            allowed_cities={"bellevue", "woodinville", "kirkland"},
+            required_state="WA",
+            shelter_info=None,
+        )
+        self.assertEqual([p.name for p in pets], ["Harley", "Lynley Lou"])
+        self.assertIsNone(pets[0].photo_url)  # /no-id -> None
+        self.assertEqual(pets[0].city, "Bellevue")
+        self.assertIsNotNone(pets[1].photo_url)
+        self.assertEqual(pets[1].city, "Kirkland")
+        self.assertEqual(pets[1].source_name, "PetSmart Charities Eastside (Kirkland, WA)")
+
+
+class TestCrossSourceDedup(unittest.TestCase):
+    def test_skips_same_name_and_city_from_direct_shelter(self) -> None:
+        from main import filter_cross_source_duplicates
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            store = SeenPetsStore(Path(tmpdir) / "seen_pets.json")
+            direct_kurama = Pet(
+                source_id="seattle_humane",
+                source_name="Seattle Humane",
+                pet_id="62161167",
+                name="Kurama",
+                species="cat",
+                sex="female",
+                age_text="7 months old",
+                age_months=7.0,
+                breed="Domestic Shorthair mix",
+                color="orange",
+                url="https://www.seattlehumane.org/pet-detail?pet=62161167",
+                city="Bellevue",
+            )
+            store.mark_seen(direct_kurama)
+
+            agg_kurama_bellevue = Pet(
+                source_id="petsmart_charities_eastside",
+                source_name="PetSmart Charities Eastside (Bellevue, WA)",
+                pet_id="50195338",
+                name="Kurama",
+                species="cat",
+                sex="female",
+                age_text="Kitten",
+                age_months=4.0,
+                breed="Domestic Shorthair",
+                color="orange or red",
+                url="https://petsmartcharities.org/adopt-a-pet/find-a-pet/results/50195338",
+                city="Bellevue",
+            )
+            agg_kurama_woodinville = Pet(
+                **{**agg_kurama_bellevue.__dict__, "pet_id": "99999999", "city": "Woodinville"}
+            )
+            agg_lynley = Pet(
+                **{
+                    **agg_kurama_bellevue.__dict__,
+                    "pet_id": "46995182",
+                    "name": "Lynley Lou",
+                    "city": "Kirkland",
+                }
+            )
+
+            kept, skipped = filter_cross_source_duplicates(
+                pets=[agg_kurama_bellevue, agg_kurama_woodinville, agg_lynley],
+                dedupe_sources={"seattle_humane"},
+                direct_matches=[],
+                store=store,
+                shelter_cities={"seattle_humane": "Bellevue"},
+            )
+            self.assertEqual(skipped, 1)
+            self.assertEqual([p.pet_id for p in kept], ["99999999", "46995182"])
+
+
 if __name__ == "__main__":
     unittest.main()

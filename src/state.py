@@ -55,6 +55,10 @@ class SeenPetsStore:
             "photo_url": pet.photo_url,
             "first_seen_utc": existing.get("first_seen_utc", now),
         }
+        if pet.city:
+            entry["city"] = pet.city
+        elif "city" in existing:
+            entry["city"] = existing["city"]
         if was_missing_photo and pet.photo_url:
             entry["photo_added_utc"] = now
         elif "photo_added_utc" in existing:

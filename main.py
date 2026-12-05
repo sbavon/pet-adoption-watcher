@@ -42,10 +42,52 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
+def _norm_key(name: str | None, city: str | None) -> tuple[str, str]:
+    return ((name or "").strip().lower(), (city or "").strip().lower())
+
+
+def filter_cross_source_duplicates(
+    pets: list[Pet],
+    dedupe_sources: set[str],
+    direct_matches: list[Pet],
+    store: SeenPetsStore,
+    shelter_cities: dict[str, str],
+) -> tuple[list[Pet], int]:
+    """Skip aggregator pets whose (name, city) already exists in direct shelters."""
+    if not dedupe_sources:
+        return pets, 0
+
+    known_keys: set[tuple[str, str]] = set()
+    for direct_pet in direct_matches:
+        if direct_pet.source_id in dedupe_sources:
+            city = direct_pet.city or shelter_cities.get(direct_pet.source_id, "")
+            known_keys.add(_norm_key(direct_pet.name, city))
+
+    for entry in store.seen.values():
+        src_id = str(entry.get("source_id", ""))
+        if src_id in dedupe_sources:
+            city = str(entry.get("city") or shelter_cities.get(src_id, ""))
+            known_keys.add(_norm_key(str(entry.get("name", "")), city))
+
+    kept: list[Pet] = []
+    skipped = 0
+    for pet in pets:
+        key = _norm_key(pet.name, pet.city)
+        if key[0] and key in known_keys:
+            skipped += 1
+        else:
+            kept.append(pet)
+    return kept, skipped
+
+
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     config = load_config(Path(args.config))
     store = SeenPetsStore(Path(args.state))
+
+    shelter_cities = {
+        s.id: str(s.config.get("city", "")) for s in config.shelters if s.config.get("city")
+    }
 
     all_matches: list[Pet] = []
     shelter_errors = 0
@@ -65,9 +107,24 @@ def main(argv: list[str] | None = None) -> int:
             continue
 
         matched = [pet for pet in pets if matches_criteria(pet, config.criteria)]
+
+        dedupe_sources = {
+            str(s).strip() for s in shelter.config.get("dedupe_against_sources", []) if str(s).strip()
+        }
+        deduped = 0
+        if dedupe_sources:
+            matched, deduped = filter_cross_source_duplicates(
+                pets=matched,
+                dedupe_sources=dedupe_sources,
+                direct_matches=all_matches,
+                store=store,
+                shelter_cities=shelter_cities,
+            )
+
+        dedupe_note = f" ({deduped} duplicate(s) skipped)" if deduped else ""
         print(
             f"[info] {shelter.name}: scanned {len(pets)} pet(s), "
-            f"{len(matched)} match(es) criteria."
+            f"{len(matched)} match(es) criteria{dedupe_note}."
         )
         all_matches.extend(matched)
 

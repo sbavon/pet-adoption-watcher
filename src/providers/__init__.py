@@ -5,9 +5,11 @@ from __future__ import annotations
 from ..models import ShelterConfig
 from .base import ShelterProvider
 from .petconnect24 import PetConnect24Provider
+from .petsmart_charities import PetSmartCharitiesProvider
 
 PROVIDER_REGISTRY: dict[str, type[ShelterProvider]] = {
     "24petconnect": PetConnect24Provider,
+    "petsmart_charities": PetSmartCharitiesProvider,
 }
 
 
