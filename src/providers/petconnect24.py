@@ -132,6 +132,7 @@ class PetConnect24Provider(ShelterProvider):
         animal_types = cfg.get("animal_types") or [s.upper() for s in criteria.species] or ["CAT"]
         detail_url_template = cfg.get("detail_url_template")
         shelter_info = cfg.get("shelter_info")
+        city = cfg.get("city")
 
         candidates: dict[str, Pet] = {}
         for animal_type in animal_types:
@@ -140,6 +141,7 @@ class PetConnect24Provider(ShelterProvider):
                 animal_type=animal_type,
                 detail_url_template=detail_url_template,
                 shelter_info=shelter_info,
+                city=city,
             ):
                 candidates[pet.pet_id] = pet
 
@@ -169,6 +171,7 @@ class PetConnect24Provider(ShelterProvider):
         animal_type: str,
         detail_url_template: Optional[str],
         shelter_info: Optional[str],
+        city: Optional[str] = None,
     ) -> list[Pet]:
         pets: list[Pet] = []
         index = 0
@@ -186,6 +189,7 @@ class PetConnect24Provider(ShelterProvider):
                 default_species=animal_type.lower(),
                 detail_url_template=detail_url_template,
                 shelter_info=shelter_info,
+                city=city,
             )
 
             new_on_page = 0
@@ -214,6 +218,7 @@ class PetConnect24Provider(ShelterProvider):
         default_species: str,
         detail_url_template: Optional[str],
         shelter_info: Optional[str],
+        city: Optional[str] = None,
     ) -> list[Pet]:
         blocks = re.split(r'<div\s+class="gridResult"', page_html)[1:]
         results: list[Pet] = []
@@ -264,6 +269,7 @@ class PetConnect24Provider(ShelterProvider):
                     photo_url=photo_url,
                     brought_date=brought_date,
                     shelter_info=shelter_info,
+                    city=city,
                 )
             )
 

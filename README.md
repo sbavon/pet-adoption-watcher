@@ -2,16 +2,17 @@
 
 Automated, zero-cost pet adoption monitor powered by **GitHub Actions** and pure Python 3 (no third-party dependencies).
 
-Currently configured to monitor **Seattle Humane** (`PP1141`) and **Seattle Animal Shelter** (`PP6177`) for **orange female cats under 1 year old** every 20 minutes, and designed with a modular provider + notifier architecture so you can easily add more shelters and adoption websites later.
+Currently configured to monitor **Seattle Humane** (`PP1141`), **Seattle Animal Shelter** (`PP6177`), and **PetSmart Charities Eastside** (Bellevue, Woodinville, Kirkland, Redmond, Bothell, Issaquah, Sammamish, Mercer Island, Newcastle, Kenmore) for **orange female cats under 1 year old**, and designed with a modular provider + notifier architecture so you can easily add more shelters and adoption websites later.
 
 ---
 
 ## How It Works
 
-1. Every 20 minutes (`:07`, `:27`, `:47`), `.github/workflows/watch.yml` runs `python3 main.py`.
+1. Triggered on a schedule (via Google Apps Script / external cron calling `workflow_dispatch`, plus GitHub's fallback `schedule`), `.github/workflows/watch.yml` runs `python3 main.py`.
 2. Each enabled shelter in `config.json` is fetched via its provider (`src/providers/`):
    - **Seattle Humane** via its real-time upstream **24Petconnect** feed (`PP1141`), linking directly to `https://www.seattlehumane.org/pet-detail?pet=<ID>`.
    - **Seattle Animal Shelter** via its real-time upstream **24Petconnect** feed (`PP6177`), linking directly to the pet's listing (plus Seattle.gov adoption info).
+   - **PetSmart Charities Eastside** via `petsmartcharities.org` (`kitten` + `young`, `Orange or Red` / `Orange or Red Tabby`, filtered to Eastside WA cities and deduplicated against direct shelters), covering PetSmart Woodinville (Purrfectly Paired), PetSmart Bellevue Overlake partners, Homeward Pet, MEOW Cat Rescue, and nearby rescues.
 3. Every candidate matching species, sex, age, and coat color is checked against `data/seen_pets.json`.
 4. If any **new** matching pets appear — **or a previously seen pet without a photo gets a photo uploaded** — the watcher:
    - Opens **one combined GitHub Issue** (1 email per run) summarizing all updates (`🆕 New` and `📸 Photo Added`) with photos, ages, coat colors, and direct shelter links.
