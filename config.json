@@ -18,6 +18,17 @@
         "detail_url_template": "https://www.seattlehumane.org/pet-detail?pet={pet_id}",
         "shelter_info": "13212 SE Eastgate Way, Bellevue, WA — Walk-in Tue-Sun 12pm-6pm (closed Mon), first-come first-served"
       }
+    },
+    {
+      "id": "seattle_animal_shelter",
+      "name": "Seattle Animal Shelter",
+      "provider": "24petconnect",
+      "enabled": true,
+      "config": {
+        "shelter_code": "PP6177",
+        "animal_types": ["CAT"],
+        "shelter_info": "2061 15th Ave W, Seattle, WA — Walk-in Tue-Sun 1pm-5pm (waitlist opens 12:55pm; closed Mon). Foster cats: email sasfosteradoption@seattle.gov. All cats: https://www.seattle.gov/animal-shelter/find-an-animal/adopt/available-cats"
+      }
     }
   ],
   "notifiers": {
