@@ -86,7 +86,10 @@ def format_issue_title(pets: list[Pet]) -> str:
     return f"🐱 {len(ordered)} New Matches {scope}: {names}"
 
 
-def _format_pet_section(pet: Pet) -> list[str]:
+MAX_ISSUE_BODY_CHARS = 62000
+
+
+def _format_pet_section(pet: Pet, include_shelter_info: bool = True) -> list[str]:
     """Render detailed markdown block for a single pet."""
     show_badge = pet.is_priority or pet.alert_reason == "photo_added"
     badge = f" ({_status_badge(pet)})" if show_badge else ""
@@ -119,21 +122,55 @@ def _format_pet_section(pet: Pet) -> list[str]:
     if pet.description:
         lines.extend(["", f"> {pet.description}"])
 
-    if pet.shelter_info:
+    if include_shelter_info and pet.shelter_info:
         lines.extend(["", f"**Adoption Info:** {pet.shelter_info}"])
 
     return lines
 
 
-def format_issue_body(pets: list[Pet]) -> str:
-    """Render a single issue body covering one or multiple pets (priority first)."""
-    priority_pets = [p for p in pets if p.is_priority]
-    other_pets = [p for p in pets if not p.is_priority]
-    ordered = [*priority_pets, *other_pets]
+def _format_compact_pet_section(pet: Pet) -> list[str]:
+    """Render a compact markdown block (used for very large batches near GitHub's 65k limit)."""
+    color = pet.color.title() if pet.color else "Unknown"
+    age = pet.age_text or "Unknown"
+    breed = pet.breed or "Unknown"
+    lines: list[str] = [f"### {pet.name} (`{pet.pet_id}`) — {pet.source_name}"]
+    if pet.photo_url:
+        lines.extend(["", f"![{pet.name}]({pet.photo_url})"])
+    lines.extend(
+        [
+            "",
+            f"{_status_badge(pet)} · {pet.sex.title()} · {age} · **Coat Color:** {color} · {breed} · [View Listing]({pet.url})",
+        ]
+    )
+    return lines
 
+
+def _format_shelter_info_footer(pets: list[Pet]) -> list[str]:
+    """Render deduplicated shelter adoption notes once at the bottom of multi-pet digests."""
+    seen_infos: dict[str, str] = {}
+    for pet in pets:
+        if pet.shelter_info and pet.shelter_info not in seen_infos:
+            label = pet.source_id.replace("_", " ").title()
+            seen_infos[pet.shelter_info] = label
+    if not seen_infos:
+        return []
+    lines = ["", "---", "", "## 🏠 Shelter Adoption Info", ""]
+    for info, label in seen_infos.items():
+        lines.append(f"- **{label}:** {info}")
+    return lines
+
+
+def _build_body(
+    priority_pets: list[Pet],
+    other_pets: list[Pet],
+    compact_other: bool = False,
+    omit_other_cards: bool = False,
+) -> str:
+    ordered = [*priority_pets, *other_pets]
+    is_multi = len(ordered) > 1
     lines: list[str] = []
 
-    if len(ordered) > 1:
+    if is_multi:
         if priority_pets and other_pets:
             header = (
                 f"Found **{len(ordered)}** matching pet update(s) "
@@ -160,26 +197,68 @@ def format_issue_body(pets: list[Pet]) -> str:
             )
         lines.extend(["", "---", ""])
 
+    include_inline_shelter_info = not is_multi
+
+    def _render_group(group: list[Pet], compact: bool) -> None:
+        for idx, pet in enumerate(group):
+            if idx > 0:
+                lines.extend(["", "---", ""])
+            if compact:
+                lines.extend(_format_compact_pet_section(pet))
+            else:
+                lines.extend(_format_pet_section(pet, include_shelter_info=include_inline_shelter_info))
+
     if priority_pets and other_pets:
         lines.extend(["## 🧡 Priority Matches (Orange)", ""])
-        for idx, pet in enumerate(priority_pets):
-            if idx > 0:
-                lines.extend(["", "---", ""])
-            lines.extend(_format_pet_section(pet))
-        lines.extend(["", "---", "", "## 🐱 Other Matches", ""])
-        for idx, pet in enumerate(other_pets):
-            if idx > 0:
-                lines.extend(["", "---", ""])
-            lines.extend(_format_pet_section(pet))
+        _render_group(priority_pets, compact=False)
+        if not omit_other_cards:
+            lines.extend(["", "---", "", "## 🐱 Other Matches", ""])
+            _render_group(other_pets, compact=compact_other)
+        else:
+            lines.extend(
+                [
+                    "",
+                    "---",
+                    "",
+                    f"_All **{len(other_pets)}** other matching cats are linked in the summary table above._",
+                ]
+            )
+    elif not omit_other_cards:
+        _render_group(ordered, compact=(compact_other and not priority_pets))
     else:
-        for idx, pet in enumerate(ordered):
-            if idx > 0:
-                lines.extend(["", "---", ""])
-            lines.extend(_format_pet_section(pet))
+        lines.append(
+            f"_All **{len(ordered)}** matching cats are linked in the summary table above._"
+        )
+
+    if is_multi:
+        lines.extend(_format_shelter_info_footer(ordered))
 
     uids = ", ".join(pet.uid for pet in ordered)
     lines.extend(["", f"<!-- pet-uids: {uids} -->"])
     return "\n".join(lines)
+
+
+def format_issue_body(pets: list[Pet]) -> str:
+    """Render a single issue body covering one or multiple pets (priority first).
+
+    Automatically compacts non-priority cards if a large digest would approach
+    GitHub's 65,536-character Issue body limit.
+    """
+    priority_pets = [p for p in pets if p.is_priority]
+    other_pets = [p for p in pets if not p.is_priority]
+
+    body = _build_body(priority_pets, other_pets, compact_other=False, omit_other_cards=False)
+    if len(body) <= MAX_ISSUE_BODY_CHARS:
+        return body
+
+    body = _build_body(priority_pets, other_pets, compact_other=True, omit_other_cards=False)
+    if len(body) <= MAX_ISSUE_BODY_CHARS:
+        return body
+
+    body = _build_body(priority_pets, other_pets, compact_other=True, omit_other_cards=True)
+    if len(body) <= 65000:
+        return body
+    return body[:64950] + "\n\n_(Truncated to fit GitHub Issue size limit.)_"
 
 
 class GitHubIssueNotifier(Notifier):

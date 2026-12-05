@@ -45,6 +45,16 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="Record all currently matching active pets in seen_pets.json without sending alerts.",
     )
+    parser.add_argument(
+        "--shelters",
+        default="",
+        help="Optional comma-separated shelter IDs to include for this run (default: all enabled).",
+    )
+    parser.add_argument(
+        "--cities",
+        default="",
+        help="Optional comma-separated city names to include for this run (e.g. Bellevue,Woodinville).",
+    )
     return parser.parse_args(argv)
 
 
@@ -110,6 +120,9 @@ def main(argv: list[str] | None = None) -> int:
     config = load_config(Path(args.config))
     store = SeenPetsStore(Path(args.state))
 
+    only_shelters = {s.strip() for s in args.shelters.split(",") if s.strip()}
+    only_cities = {c.strip().lower() for c in args.cities.split(",") if c.strip()}
+
     shelter_cities = {
         s.id: str(s.config.get("city", "")) for s in config.shelters if s.config.get("city")
     }
@@ -122,6 +135,12 @@ def main(argv: list[str] | None = None) -> int:
         if not shelter.enabled:
             print(f"[skip] {shelter.name} ({shelter.id}) is disabled")
             continue
+        if only_shelters and shelter.id not in only_shelters:
+            print(f"[skip] {shelter.name} ({shelter.id}) excluded by --shelters")
+            continue
+
+        if only_cities and "cities" in shelter.config:
+            shelter.config["cities"] = sorted(only_cities)
 
         print(f"[check] Fetching adoptable pets from {shelter.name} ({shelter.provider})...")
         try:
@@ -134,6 +153,12 @@ def main(argv: list[str] | None = None) -> int:
             continue
 
         matched = [pet for pet in pets if matches_criteria(pet, config.criteria)]
+        if only_cities:
+            matched = [
+                pet
+                for pet in matched
+                if (pet.city or shelter_cities.get(pet.source_id, "")).strip().lower() in only_cities
+            ]
         for pet in matched:
             pet.is_priority = is_priority_pet(pet, config.criteria)
 

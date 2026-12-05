@@ -11,6 +11,16 @@ on:
         required: false
         type: boolean
         default: false
+      shelters:
+        description: "Optional comma-separated shelter IDs (e.g. seattle_humane,petsmart_charities_eastside)"
+        required: false
+        type: string
+        default: ""
+      cities:
+        description: "Optional comma-separated cities (e.g. Bellevue,Woodinville)"
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -40,12 +50,20 @@ jobs:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
           IGNORE_STATE: ${{ inputs.ignore_state == true }}
+          SHELTERS_FILTER: ${{ inputs.shelters }}
+          CITIES_FILTER: ${{ inputs.cities }}
         run: |
+          args=()
           if [ "$IGNORE_STATE" = "true" ]; then
-            python3 main.py --ignore-state
-          else
-            python3 main.py
+            args+=(--ignore-state)
           fi
+          if [ -n "$SHELTERS_FILTER" ]; then
+            args+=(--shelters "$SHELTERS_FILTER")
+          fi
+          if [ -n "$CITIES_FILTER" ]; then
+            args+=(--cities "$CITIES_FILTER")
+          fi
+          python3 main.py "${args[@]}"
 
       - name: Commit updated state if new matches were found
         if: ${{ inputs.ignore_state != true }}

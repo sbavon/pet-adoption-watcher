@@ -310,6 +310,39 @@ class TestGitHubIssueFormatting(unittest.TestCase):
         )
         self.assertLess(mixed_body.index("**Marmalade**"), mixed_body.index("**Luna**"))
 
+    def test_large_digest_stays_under_github_body_limit(self) -> None:
+        from src.notifiers.github_issue import format_issue_body
+
+        orange = Pet(
+            **{
+                **self._pet("1", "Marmalade").__dict__,
+                "color": "orange",
+                "is_priority": True,
+                "photo_url": "https://example.com/photos/orange.jpg",
+                "shelter_info": "13212 SE Eastgate Way, Bellevue, WA — Walk-in Tue-Sun 12pm-6pm",
+            }
+        )
+        others = [
+            Pet(
+                **{
+                    **self._pet(str(i), f"Kitten{i}").__dict__,
+                    "color": "black and white",
+                    "is_priority": False,
+                    "photo_url": f"https://example.com/photos/cat-{i}.jpg",
+                    "description": "Friendly kitten looking for a loving home in the Seattle area.",
+                    "shelter_info": "13212 SE Eastgate Way, Bellevue, WA — Walk-in Tue-Sun 12pm-6pm",
+                }
+            )
+            for i in range(2, 160)
+        ]
+
+        body = format_issue_body([orange, *others])
+        self.assertLessEqual(len(body), 65000)
+        self.assertIn("Coat Color", body)
+        self.assertIn("## 🧡 Priority Matches (Orange)", body)
+        self.assertIn("### Marmalade (`1`)", body)
+        self.assertIn("## 🏠 Shelter Adoption Info", body)
+
 
 class TestPetSmartCharitiesProvider(unittest.TestCase):
     def test_parse_cards_city_filter_and_no_photo(self) -> None:
