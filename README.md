@@ -2,13 +2,13 @@
 
 Automated, zero-cost pet adoption monitor powered by **GitHub Actions** and pure Python 3 (no third-party dependencies).
 
-Currently configured to monitor **Seattle Humane** (`PP1141`) and **Seattle Animal Shelter** (`PP6177`) for **orange female cats under 1 year old** every 30 minutes, and designed with a modular provider + notifier architecture so you can easily add more shelters and adoption websites later.
+Currently configured to monitor **Seattle Humane** (`PP1141`) and **Seattle Animal Shelter** (`PP6177`) for **orange female cats under 1 year old** every 20 minutes, and designed with a modular provider + notifier architecture so you can easily add more shelters and adoption websites later.
 
 ---
 
 ## How It Works
 
-1. Every 30 minutes, `.github/workflows/watch.yml` runs `python3 main.py`.
+1. Every 20 minutes (`:07`, `:27`, `:47`), `.github/workflows/watch.yml` runs `python3 main.py`.
 2. Each enabled shelter in `config.json` is fetched via its provider (`src/providers/`):
    - **Seattle Humane** via its real-time upstream **24Petconnect** feed (`PP1141`), linking directly to `https://www.seattlehumane.org/pet-detail?pet=<ID>`.
    - **Seattle Animal Shelter** via its real-time upstream **24Petconnect** feed (`PP6177`), linking directly to the pet's listing (plus Seattle.gov adoption info).
