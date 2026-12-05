@@ -34,6 +34,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="Check shelters and print matches without sending alerts or updating state.",
     )
+    parser.add_argument(
+        "--ignore-state",
+        action="store_true",
+        help="Send a sample alert for all currently matching pets without updating seen_pets.json.",
+    )
     return parser.parse_args(argv)
 
 
@@ -66,18 +71,25 @@ def main(argv: list[str] | None = None) -> int:
         )
         all_matches.extend(matched)
 
-    new_matches = [pet for pet in all_matches if not store.is_seen(pet.uid)]
-    print(
-        f"[summary] Total matches: {len(all_matches)} | "
-        f"New (unseen): {len(new_matches)}"
-    )
+    if args.ignore_state:
+        new_matches = list(all_matches)
+        print(
+            f"[summary] Total matches: {len(all_matches)} | "
+            f"Sending sample alert for all {len(new_matches)} match(es) (--ignore-state)"
+        )
+    else:
+        new_matches = [pet for pet in all_matches if not store.is_seen(pet.uid)]
+        print(
+            f"[summary] Total matches: {len(all_matches)} | "
+            f"New (unseen): {len(new_matches)}"
+        )
 
     if new_matches:
         notifiers = build_notifiers(config.notifiers, dry_run=args.dry_run)
         for notifier in notifiers:
             notifier.notify(new_matches)
 
-        if not args.dry_run:
+        if not args.dry_run and not args.ignore_state:
             for pet in new_matches:
                 store.mark_seen(pet)
             store.save()
