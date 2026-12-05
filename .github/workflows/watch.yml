@@ -2,8 +2,8 @@ name: Watch Adoptable Pets
 
 on:
   schedule:
-    # Runs every 30 minutes (free & unlimited on public repos)
-    - cron: "*/30 * * * *"
+    # Runs every 20 minutes at off-peak minutes (:07, :27, :47) to avoid :00/:30 GitHub Actions congestion
+    - cron: "7,27,47 * * * *"
   workflow_dispatch:
     inputs:
       ignore_state:
