@@ -248,8 +248,9 @@ class TestGitHubIssueFormatting(unittest.TestCase):
         )
         body = format_issue_body([p1, p2])
         self.assertIn("Found **2** matching pet update(s):", body)
-        self.assertIn("| **Kurama** |", body)
-        self.assertIn("| **Harley** |", body)
+        self.assertNotIn("| Update | Name | Shelter |", body)
+        self.assertIn("### Kurama (`62161167`)", body)
+        self.assertIn("### Harley (`62168118`)", body)
         self.assertIn("seattle_humane:62161167, seattle_humane:62168118", body)
 
         p2_photo = self._pet("62168118", "Harley", alert_reason="photo_added")
@@ -301,6 +302,7 @@ class TestGitHubIssueFormatting(unittest.TestCase):
             "🧡 PRIORITY: 1 Orange + 1 Other New Matches (Seattle Humane): 🧡 Marmalade, Luna",
         )
         mixed_body = format_issue_body([black, orange])
+        self.assertNotIn("| Update | Name | Shelter |", mixed_body)
         self.assertIn("Coat Color", mixed_body)
         self.assertIn("## 🧡 Priority Matches (Orange)", mixed_body)
         self.assertIn("## 🐱 Other Matches", mixed_body)
@@ -308,7 +310,7 @@ class TestGitHubIssueFormatting(unittest.TestCase):
             mixed_body.index("## 🧡 Priority Matches (Orange)"),
             mixed_body.index("## 🐱 Other Matches"),
         )
-        self.assertLess(mixed_body.index("**Marmalade**"), mixed_body.index("**Luna**"))
+        self.assertLess(mixed_body.index("### Marmalade"), mixed_body.index("### Luna"))
 
     def test_large_digest_stays_under_github_body_limit(self) -> None:
         from src.notifiers.github_issue import format_issue_body
