@@ -160,11 +160,21 @@ def _format_shelter_info_footer(pets: list[Pet]) -> list[str]:
     return lines
 
 
+def _format_bullet_pet_line(pet: Pet) -> str:
+    """Render a minimal single-line bullet (last-resort fallback for 150+ cat batches)."""
+    color = pet.color.title() if pet.color else "Unknown"
+    age = pet.age_text or "Unknown"
+    return (
+        f"- {_status_badge(pet)} **{pet.name}** ({pet.source_name}) — "
+        f"{age}, Coat Color: {color} · [View]({pet.url})"
+    )
+
+
 def _build_body(
     priority_pets: list[Pet],
     other_pets: list[Pet],
     compact_other: bool = False,
-    omit_other_cards: bool = False,
+    bullet_other: bool = False,
 ) -> str:
     ordered = [*priority_pets, *other_pets]
     is_multi = len(ordered) > 1
@@ -180,26 +190,15 @@ def _build_body(
             header = f"Found **{len(ordered)}** 🧡 priority orange pet update(s):"
         else:
             header = f"Found **{len(ordered)}** matching pet update(s):"
-
-        lines.extend(
-            [
-                header,
-                "",
-                "| Update | Name | Shelter | Age | Coat Color | Link |",
-                "| --- | --- | --- | --- | --- | --- |",
-            ]
-        )
-        for pet in ordered:
-            color = pet.color.title() if pet.color else "Unknown"
-            age = pet.age_text or "Unknown"
-            lines.append(
-                f"| {_status_badge(pet)} | **{pet.name}** | {pet.source_name} | {age} | {color} | [View]({pet.url}) |"
-            )
-        lines.extend(["", "---", ""])
+        lines.extend([header, ""])
 
     include_inline_shelter_info = not is_multi
 
-    def _render_group(group: list[Pet], compact: bool) -> None:
+    def _render_group(group: list[Pet], compact: bool, bullets: bool = False) -> None:
+        if bullets:
+            for pet in group:
+                lines.append(_format_bullet_pet_line(pet))
+            return
         for idx, pet in enumerate(group):
             if idx > 0:
                 lines.extend(["", "---", ""])
@@ -211,23 +210,13 @@ def _build_body(
     if priority_pets and other_pets:
         lines.extend(["## 🧡 Priority Matches (Orange)", ""])
         _render_group(priority_pets, compact=False)
-        if not omit_other_cards:
-            lines.extend(["", "---", "", "## 🐱 Other Matches", ""])
-            _render_group(other_pets, compact=compact_other)
-        else:
-            lines.extend(
-                [
-                    "",
-                    "---",
-                    "",
-                    f"_All **{len(other_pets)}** other matching cats are linked in the summary table above._",
-                ]
-            )
-    elif not omit_other_cards:
-        _render_group(ordered, compact=(compact_other and not priority_pets))
+        lines.extend(["", "---", "", "## 🐱 Other Matches", ""])
+        _render_group(other_pets, compact=compact_other, bullets=bullet_other)
     else:
-        lines.append(
-            f"_All **{len(ordered)}** matching cats are linked in the summary table above._"
+        _render_group(
+            ordered,
+            compact=(compact_other and not priority_pets),
+            bullets=(bullet_other and not priority_pets),
         )
 
     if is_multi:
@@ -247,15 +236,15 @@ def format_issue_body(pets: list[Pet]) -> str:
     priority_pets = [p for p in pets if p.is_priority]
     other_pets = [p for p in pets if not p.is_priority]
 
-    body = _build_body(priority_pets, other_pets, compact_other=False, omit_other_cards=False)
+    body = _build_body(priority_pets, other_pets, compact_other=False, bullet_other=False)
     if len(body) <= MAX_ISSUE_BODY_CHARS:
         return body
 
-    body = _build_body(priority_pets, other_pets, compact_other=True, omit_other_cards=False)
+    body = _build_body(priority_pets, other_pets, compact_other=True, bullet_other=False)
     if len(body) <= MAX_ISSUE_BODY_CHARS:
         return body
 
-    body = _build_body(priority_pets, other_pets, compact_other=True, omit_other_cards=True)
+    body = _build_body(priority_pets, other_pets, compact_other=True, bullet_other=True)
     if len(body) <= 65000:
         return body
     return body[:64950] + "\n\n_(Truncated to fit GitHub Issue size limit.)_"
