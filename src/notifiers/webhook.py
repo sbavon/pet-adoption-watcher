@@ -21,33 +21,38 @@ class DiscordWebhookNotifier(Notifier):
         return bool(self.webhook_url)
 
     def notify(self, pets: list[Pet]) -> None:
-        if not self.is_configured():
+        if not pets or not self.is_configured():
             return
 
-        for pet in pets:
-            embed: dict[str, Any] = {
-                "title": f"🐱 {pet.name} — {pet.source_name}",
-                "url": pet.url,
-                "color": 0xF97316,
-                "fields": [
-                    {"name": "Age", "value": pet.age_text or "Unknown", "inline": True},
-                    {"name": "Sex", "value": pet.sex.title(), "inline": True},
-                    {
-                        "name": "Color",
-                        "value": pet.color.title() if pet.color else "Unknown",
-                        "inline": True,
-                    },
-                    {"name": "Breed", "value": pet.breed or "Unknown", "inline": True},
-                ],
-            }
-            if pet.photo_url:
-                embed["image"] = {"url": pet.photo_url}
-            if pet.shelter_info:
-                embed["footer"] = {"text": pet.shelter_info}
+        # Discord allows up to 10 embeds per webhook message
+        for start in range(0, len(pets), 10):
+            batch = pets[start : start + 10]
+            embeds: list[dict[str, Any]] = []
+            for pet in batch:
+                embed: dict[str, Any] = {
+                    "title": f"🐱 {pet.name} — {pet.source_name}",
+                    "url": pet.url,
+                    "color": 0xF97316,
+                    "fields": [
+                        {"name": "Age", "value": pet.age_text or "Unknown", "inline": True},
+                        {"name": "Sex", "value": pet.sex.title(), "inline": True},
+                        {
+                            "name": "Color",
+                            "value": pet.color.title() if pet.color else "Unknown",
+                            "inline": True,
+                        },
+                        {"name": "Breed", "value": pet.breed or "Unknown", "inline": True},
+                    ],
+                }
+                if pet.photo_url:
+                    embed["image"] = {"url": pet.photo_url}
+                if pet.shelter_info:
+                    embed["footer"] = {"text": pet.shelter_info}
+                embeds.append(embed)
 
             req = urllib.request.Request(
                 self.webhook_url,
-                data=json.dumps({"embeds": [embed]}).encode("utf-8"),
+                data=json.dumps({"embeds": embeds}).encode("utf-8"),
                 method="POST",
                 headers={
                     "Content-Type": "application/json",
@@ -55,11 +60,11 @@ class DiscordWebhookNotifier(Notifier):
                 },
             )
             with urllib.request.urlopen(req, timeout=20):
-                print(f"[discord] Sent webhook alert for {pet.uid}")
+                print(f"[discord] Sent combined webhook alert for {len(batch)} pet(s)")
 
 
 class SlackWebhookNotifier(Notifier):
-    """Sends alerts to Slack when SLACK_WEBHOOK_URL is set."""
+    """Sends a single combined alert message to Slack when SLACK_WEBHOOK_URL is set."""
 
     def __init__(self, config: dict[str, Any]) -> None:
         self.webhook_url = os.environ.get("SLACK_WEBHOOK_URL", "").strip()
@@ -68,24 +73,30 @@ class SlackWebhookNotifier(Notifier):
         return bool(self.webhook_url)
 
     def notify(self, pets: list[Pet]) -> None:
-        if not self.is_configured():
+        if not pets or not self.is_configured():
             return
 
+        header = (
+            f":cat: *New Match at {pets[0].source_name}: {pets[0].name}*"
+            if len(pets) == 1
+            else f":cat: *{len(pets)} New Cat Matches Found!*"
+        )
+        lines = [header]
         for pet in pets:
             color = pet.color.title() if pet.color else "Orange"
-            text = (
-                f":cat: *New Match at {pet.source_name}: {pet.name}*\n"
-                f"• Age: {pet.age_text or 'Unknown'} | Sex: {pet.sex.title()} | Color: {color}\n"
-                f"• Link: {pet.url}"
+            lines.append(
+                f"• *{pet.name}* ({pet.source_name}) — "
+                f"{pet.age_text or 'Unknown'}, {pet.sex.title()}, {color} — {pet.url}"
             )
-            req = urllib.request.Request(
-                self.webhook_url,
-                data=json.dumps({"text": text}).encode("utf-8"),
-                method="POST",
-                headers={
-                    "Content-Type": "application/json",
-                    "User-Agent": "pet-adoption-watcher",
-                },
-            )
-            with urllib.request.urlopen(req, timeout=20):
-                print(f"[slack] Sent webhook alert for {pet.uid}")
+
+        req = urllib.request.Request(
+            self.webhook_url,
+            data=json.dumps({"text": "\n".join(lines)}).encode("utf-8"),
+            method="POST",
+            headers={
+                "Content-Type": "application/json",
+                "User-Agent": "pet-adoption-watcher",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=20):
+            print(f"[slack] Sent combined webhook alert for {len(pets)} pet(s)")
