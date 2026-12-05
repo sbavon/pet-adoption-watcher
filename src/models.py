@@ -28,6 +28,7 @@ class Pet:
     shelter_info: Optional[str] = None
     city: Optional[str] = None
     alert_reason: str = "new"  # "new" or "photo_added"
+    is_priority: bool = False
 
     @property
     def uid(self) -> str:
@@ -44,6 +45,7 @@ class SearchCriteria:
     max_age_months: Optional[float] = 12.0
     color_keywords: list[str] = field(default_factory=list)
     exclude_color_keywords: list[str] = field(default_factory=list)
+    priority_color_keywords: list[str] = field(default_factory=list)
 
 
 @dataclass

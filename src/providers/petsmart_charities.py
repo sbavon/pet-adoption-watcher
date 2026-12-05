@@ -19,6 +19,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from typing import Optional
 
 from ..models import Pet, SearchCriteria
@@ -144,11 +145,11 @@ class PetSmartCharitiesProvider(ShelterProvider):
         species = str(cfg.get("species", "cat")).lower()
         ages = [str(a).lower() for a in cfg.get("ages", ["kitten", "young"])]
         color_ids: dict[str, str] = dict(cfg.get("color_ids", DEFAULT_COLOR_IDS))
+        include_all_colors = bool(cfg.get("include_all_colors", False))
         allowed_cities = {c.strip().lower() for c in cfg.get("cities", []) if c.strip()}
         required_state = str(cfg.get("state", "WA")).strip().upper()
         shelter_info = cfg.get("shelter_info")
         max_pages = int(cfg.get("max_pages", 5))
-        validate_details = bool(cfg.get("validate_details", True))
 
         sex_param = ""
         if len(criteria.sex) == 1:
@@ -157,7 +158,8 @@ class PetSmartCharitiesProvider(ShelterProvider):
             elif criteria.sex[0] == "male":
                 sex_param = "m"
 
-        # Prefer earlier age categories (e.g. kitten before young) if a pet appears in multiple
+        # Pass 1: query explicit color_ids first (e.g. orange/red) so priority colors are tagged
+        # before the catch-all pass, and prefer earlier age categories (kitten before young).
         results_by_id: dict[str, Pet] = {}
 
         for age_cat in ages:
@@ -179,12 +181,34 @@ class PetSmartCharitiesProvider(ShelterProvider):
                     if pet.pet_id not in results_by_id:
                         results_by_id[pet.pet_id] = pet
 
-        pets = list(results_by_id.values())
-        if not validate_details:
+        # Pass 2: optionally fetch all remaining coat colors without overriding Pass 1 tags
+        if include_all_colors or not color_ids:
+            for age_cat in ages:
+                page_pets = self._fetch_search(
+                    zip_code=zip_code,
+                    geo_range=geo_range,
+                    species=species,
+                    sex_param=sex_param,
+                    age_cat=age_cat,
+                    color_id="",
+                    color_label="other",
+                    allowed_cities=allowed_cities,
+                    required_state=required_state,
+                    shelter_info=shelter_info,
+                    max_pages=max_pages,
+                )
+                for pet in page_pets:
+                    if pet.pet_id not in results_by_id:
+                        results_by_id[pet.pet_id] = pet
+
+        return list(results_by_id.values())
+
+    def validate_candidates(self, pets: list[Pet]) -> list[Pet]:
+        """Filter stale/already-adopted ghost listings and enrich rescue names in parallel."""
+        if not pets or not bool(self.shelter.config.get("validate_details", True)):
             return pets
 
-        active_pets: list[Pet] = []
-        for pet in pets:
+        def _validate_one(pet: Pet) -> Optional[Pet]:
             try:
                 detail_html = _http_get(f"{DETAIL_URL_PREFIX}/{pet.pet_id}")
                 is_stale, rescue_name = inspect_detail_html(detail_html)
@@ -193,15 +217,18 @@ class PetSmartCharitiesProvider(ShelterProvider):
                         f"[skip-stale] {pet.name} ({pet.pet_id}) appears already adopted "
                         "on PetSmart Charities/Adopt-a-Pet"
                     )
-                    continue
+                    return None
                 if rescue_name:
                     loc_suffix = f" ({pet.city}, WA)" if pet.city else ""
                     pet.source_name = f"{rescue_name}{loc_suffix}"
             except Exception as exc:  # noqa: BLE001
                 print(f"[warn] Could not validate detail page for {pet.uid}: {exc}")
-            active_pets.append(pet)
+            return pet
 
-        return active_pets
+        with ThreadPoolExecutor(max_workers=5) as pool:
+            validated = list(pool.map(_validate_one, pets))
+
+        return [pet for pet in validated if pet is not None]
 
     def _fetch_search(
         self,
@@ -226,8 +253,9 @@ class PetSmartCharitiesProvider(ShelterProvider):
                 "city_or_zip": zip_code,
                 "geo_range": geo_range,
                 "age": age_cat,
-                "color_id": color_id,
             }
+            if color_id:
+                params["color_id"] = color_id
             if sex_param:
                 params["sex"] = sex_param
             if page_num > 1:

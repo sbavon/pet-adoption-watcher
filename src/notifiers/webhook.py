@@ -29,11 +29,12 @@ class DiscordWebhookNotifier(Notifier):
             batch = pets[start : start + 10]
             embeds: list[dict[str, Any]] = []
             for pet in batch:
+                priority_tag = "🧡 [PRIORITY] " if pet.is_priority else ""
                 prefix = "📸 [Photo Added] " if pet.alert_reason == "photo_added" else "🐱 "
                 embed: dict[str, Any] = {
-                    "title": f"{prefix}{pet.name} — {pet.source_name}",
+                    "title": f"{priority_tag}{prefix}{pet.name} — {pet.source_name}",
                     "url": pet.url,
-                    "color": 0xF97316,
+                    "color": 0xF97316 if pet.is_priority else 0x64748B,
                     "fields": [
                         {"name": "Age", "value": pet.age_text or "Unknown", "inline": True},
                         {"name": "Sex", "value": pet.sex.title(), "inline": True},
@@ -80,13 +81,23 @@ class SlackWebhookNotifier(Notifier):
         if len(pets) == 1:
             p0 = pets[0]
             label = "Photo Added" if p0.alert_reason == "photo_added" else "New Match"
-            header = f":cat: *{label} at {p0.source_name}: {p0.name}*"
+            prefix = ":large_orange_diamond: *PRIORITY* " if p0.is_priority else ":cat: "
+            header = f"{prefix}*{label} at {p0.source_name}: {p0.name}*"
         else:
-            header = f":cat: *{len(pets)} Cat Alert Updates!*"
+            priority_count = sum(1 for p in pets if p.is_priority)
+            if priority_count > 0:
+                header = f":large_orange_diamond: *PRIORITY: {priority_count} Orange / {len(pets)} Total Cat Updates!*"
+            else:
+                header = f":cat: *{len(pets)} Cat Alert Updates!*"
         lines = [header]
         for pet in pets:
-            color = pet.color.title() if pet.color else "Orange"
-            tag = "[Photo Added] " if pet.alert_reason == "photo_added" else ""
+            color = pet.color.title() if pet.color else "Unknown"
+            parts = []
+            if pet.is_priority:
+                parts.append("PRIORITY")
+            if pet.alert_reason == "photo_added":
+                parts.append("Photo Added")
+            tag = f"[{' · '.join(parts)}] " if parts else ""
             lines.append(
                 f"• {tag}*{pet.name}* ({pet.source_name}) — "
                 f"{pet.age_text or 'Unknown'}, {pet.sex.title()}, {color} — {pet.url}"

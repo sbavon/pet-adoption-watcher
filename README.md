@@ -2,7 +2,7 @@
 
 Automated, zero-cost pet adoption monitor powered by **GitHub Actions** and pure Python 3 (no third-party dependencies).
 
-Currently configured to monitor **Seattle Humane** (`PP1141`), **Seattle Animal Shelter** (`PP6177`), and **PetSmart Charities Eastside** (Bellevue, Woodinville, Kirkland, Redmond, Bothell, Issaquah, Sammamish, Mercer Island, Newcastle, Kenmore) for **orange female cats under 1 year old**, and designed with a modular provider + notifier architecture so you can easily add more shelters and adoption websites later.
+Currently configured to monitor **Seattle Humane** (`PP1141`), **Seattle Animal Shelter** (`PP6177`), and **PetSmart Charities Eastside** (Bellevue, Woodinville, Kirkland, Redmond, Bothell, Issaquah, Sammamish, Mercer Island, Newcastle, Kenmore) for **all female cats under 1 year old**, with **orange / ginger / buff cats prioritized at the top** of every update, and designed with a modular provider + notifier architecture so you can easily add more shelters and adoption websites later.
 
 ---
 
@@ -12,11 +12,12 @@ Currently configured to monitor **Seattle Humane** (`PP1141`), **Seattle Animal 
 2. Each enabled shelter in `config.json` is fetched via its provider (`src/providers/`):
    - **Seattle Humane** via its real-time upstream **24Petconnect** feed (`PP1141`), linking directly to `https://www.seattlehumane.org/pet-detail?pet=<ID>`.
    - **Seattle Animal Shelter** via its real-time upstream **24Petconnect** feed (`PP6177`), linking directly to the pet's listing (plus Seattle.gov adoption info).
-   - **PetSmart Charities Eastside** via `petsmartcharities.org` (`kitten` + `young`, `Orange or Red` / `Orange or Red Tabby`, filtered to Eastside WA cities and deduplicated against direct shelters), covering PetSmart Woodinville (Purrfectly Paired), PetSmart Bellevue Overlake partners, Homeward Pet, MEOW Cat Rescue, and nearby rescues.
-3. Every candidate matching species, sex, age, and coat color is checked against `data/seen_pets.json`.
+   - **PetSmart Charities Eastside** via `petsmartcharities.org` (`kitten` + `young`, tagging `Orange or Red` / `Orange or Red Tabby` first then scanning all other colors, filtered to Eastside WA cities, validated for active listings, and deduplicated against direct shelters), covering PetSmart Woodinville (Purrfectly Paired), PetSmart Bellevue Overlake partners, Homeward Pet, MEOW Cat Rescue, and nearby rescues.
+3. Every candidate matching species, sex, and age is tagged for priority coat colors (`priority_color_keywords`) and checked against `data/seen_pets.json`.
 4. If any **new** matching pets appear — **or a previously seen pet without a photo gets a photo uploaded** — the watcher:
-   - Opens **one combined GitHub Issue** (1 email per run) summarizing all updates (`🆕 New` and `📸 Photo Added`) with photos, ages, coat colors, and direct shelter links.
-   - Optionally sends one combined push notification via **ntfy.sh**, **Discord**, or **Slack** if secrets are configured.
+   - Sorts **priority orange matches to the very top** (followed by other new matches and photo-added updates).
+   - Opens **one combined GitHub Issue** (1 email per run) highlighting `🧡 PRIORITY` orange cats first, with photos, ages, coat colors, and direct shelter links.
+   - Optionally sends one combined push notification via **ntfy.sh** (`urgent` priority for orange matches), **Discord**, or **Slack** if secrets are configured.
    - Commits `data/seen_pets.json` so you won't get duplicate alerts for the same pet or photo.
 
 ---
@@ -49,20 +50,19 @@ Edit `config.json` directly in GitHub:
   "species": ["cat"],
   "sex": ["female"],
   "max_age_months": 12,
-  "color_keywords": ["orange", "ginger", "buff", "apricot", "marmalade"],
-  "exclude_color_keywords": []
+  "color_keywords": [],
+  "exclude_color_keywords": [],
+  "priority_color_keywords": ["orange", "ginger", "buff", "apricot", "marmalade"]
 }
 ```
 
+- **Currently matching all colors** (`"color_keywords": []`) while highlighting any coat matching `"priority_color_keywords"` at the top of every alert (`🧡 PRIORITY`).
+- **Want orange cats ONLY (hide non-orange cats)?**
+  Copy the list into `"color_keywords"` and set `"include_all_colors": false` under `petsmart_charities_eastside`.
 - **Want pure orange / orange tabby only (exclude calicos / orange-and-white)?**
   Set:
   ```json
   "exclude_color_keywords": ["white", "grey", "gray", "black", "brown", "calico", "tortie"]
-  ```
-- **Want to include orange & white, but skip grey/black calicos?**
-  Set:
-  ```json
-  "exclude_color_keywords": ["grey", "gray", "black", "brown"]
   ```
 
 ---

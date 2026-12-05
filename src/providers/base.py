@@ -28,3 +28,12 @@ class ShelterProvider(ABC):
         obvious non-matches (such as wrong species, sex, or age), while final
         filtering is still enforced centrally by `src.filters.matches_criteria`.
         """
+
+    def validate_candidates(self, pets: list[Pet]) -> list[Pet]:
+        """Optionally validate or enrich candidate pets right before alerting.
+
+        Called only on pets that are about to trigger an alert (after criteria
+        filtering, cross-source deduplication, and seen-state filtering) so
+        providers can skip expensive per-pet detail fetches on already-seen pets.
+        """
+        return pets

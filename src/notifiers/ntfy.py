@@ -29,19 +29,27 @@ class NtfyNotifier(Notifier):
             return
 
         endpoint = f"{self.server}/{self.topic}"
+        has_priority = any(p.is_priority for p in pets)
         if len(pets) == 1:
             pet = pets[0]
-            color = pet.color.title() if pet.color else "Orange"
+            color = pet.color.title() if pet.color else "Unknown"
             prefix = "Photo Added" if pet.alert_reason == "photo_added" else "New Cat Match"
+            if pet.is_priority:
+                prefix = f"PRIORITY Orange {prefix}"
             title = f"{prefix}: {pet.name} ({pet.source_name})"
             body = f"{pet.name} ({pet.age_text}, {color}) at {pet.source_name}\n{pet.url}"
             click_url = pet.url
             attach_url = pet.photo_url
         else:
-            title = f"{len(pets)} Cat Alert Updates!"
+            priority_count = sum(1 for p in pets if p.is_priority)
+            if priority_count > 0:
+                title = f"PRIORITY: {priority_count} Orange + {len(pets) - priority_count} Other Cat Updates!" if priority_count < len(pets) else f"PRIORITY: {len(pets)} Orange Cat Updates!"
+            else:
+                title = f"{len(pets)} Cat Alert Updates!"
             lines = [
-                f"• [{'Photo Added' if p.alert_reason == 'photo_added' else 'New'}] "
-                f"{p.name} ({p.age_text}, {(p.color or 'Orange').title()}) — {p.source_name}\n  {p.url}"
+                f"• [{'PRIORITY · ' if p.is_priority else ''}"
+                f"{'Photo Added' if p.alert_reason == 'photo_added' else 'New'}] "
+                f"{p.name} ({p.age_text}, {(p.color or 'Unknown').title()}) — {p.source_name}\n  {p.url}"
                 for p in pets
             ]
             body = "\n".join(lines)
@@ -50,7 +58,7 @@ class NtfyNotifier(Notifier):
 
         headers = {
             "Title": title,
-            "Priority": "high",
+            "Priority": "urgent" if has_priority else "default",
             "Tags": "cat",
             "Click": click_url,
             "User-Agent": "pet-adoption-watcher",

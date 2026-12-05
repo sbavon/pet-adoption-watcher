@@ -50,3 +50,22 @@ def matches_criteria(pet: Pet, criteria: SearchCriteria) -> bool:
     return matches_basic_criteria(pet, criteria) and matches_color_criteria(
         pet.color, criteria
     )
+
+
+def is_priority_pet(pet: Pet, criteria: SearchCriteria) -> bool:
+    """Return True if a Pet matches configured priority coat color keywords."""
+    if not criteria.priority_color_keywords:
+        return False
+
+    normalized = (pet.color or "").strip().lower()
+    if not normalized:
+        return False
+
+    if not any(_contains_keyword(normalized, kw) for kw in criteria.priority_color_keywords):
+        return False
+
+    if criteria.exclude_color_keywords:
+        if any(_contains_keyword(normalized, kw) for kw in criteria.exclude_color_keywords):
+            return False
+
+    return True
