@@ -25,7 +25,8 @@ from ..models import Pet, SearchCriteria
 from .base import ShelterProvider
 
 SEARCH_URL = "https://petsmartcharities.org/adopt-a-pet/find-a-pet"
-RESULT_URL_PREFIX = "https://petsmartcharities.org/adopt-a-pet/find-a-pet/results"
+DETAIL_URL_PREFIX = "https://petsmartcharities.org/adopt-a-pet/find-a-pet/results"
+ADOPTAPET_URL_PREFIX = "https://www.adoptapet.com/pet"
 USER_AGENT = (
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
@@ -50,6 +51,14 @@ _IMG_RE = re.compile(r'<img[^>]*src="([^"]+)"', re.I)
 _NAME_RE = re.compile(r'class="find-a-pet-link[^"]*"[^>]*>(.*?)</a>', re.S | re.I)
 _BREED_RE = re.compile(r'class="aap-pet-breed[^"]*"[^>]*>(.*?)</span>', re.S | re.I)
 _LOC_RE = re.compile(r'class="aap-location[^"]*"[^>]*>(.*?)</span>', re.S | re.I)
+_DETAIL_HEADING_NAME_RE = re.compile(
+    r"Hi,\s*I'm</span>\s*<span[^>]*class=\"heading-1[^\"]*\"[^>]*>(.*?)</span>",
+    re.S | re.I,
+)
+_DETAIL_RESCUE_RE = re.compile(
+    r"Currently Located At</dt>\s*<dd>\s*<span[^>]*>(.*?)</span>",
+    re.S | re.I,
+)
 _TAG_RE = re.compile(r"<[^>]+>")
 
 
@@ -80,6 +89,28 @@ def parse_location_city_state(location_text: str) -> tuple[str, str]:
         city = " ".join(parts[:-1]).title()
         return city, state
     return cleaned.title(), ""
+
+
+def inspect_detail_html(detail_html: str) -> tuple[bool, Optional[str]]:
+    """Inspect a PetSmart Charities detail page.
+
+    Returns:
+        (is_stale_adopted, rescue_name)
+        - When a pet has already been adopted on Adopt-a-Pet, PetSmart Charities
+          renders an unpopulated template with "Hi, I'm" followed by an empty
+          heading span -> returns (True, None).
+        - When active details render -> returns (False, rescue_name_or_None).
+        - When a cookie interstitial renders -> returns (False, None).
+    """
+    heading_m = _DETAIL_HEADING_NAME_RE.search(detail_html)
+    if heading_m:
+        heading_name = _clean_text(heading_m.group(1))
+        if not heading_name:
+            return True, None
+        rescue_m = _DETAIL_RESCUE_RE.search(detail_html)
+        rescue = _clean_text(rescue_m.group(1)).strip(" ,") if rescue_m else ""
+        return False, (rescue or None)
+    return False, None
 
 
 def _http_get(url: str, timeout: int = 20, retries: int = 2) -> str:
@@ -117,6 +148,7 @@ class PetSmartCharitiesProvider(ShelterProvider):
         required_state = str(cfg.get("state", "WA")).strip().upper()
         shelter_info = cfg.get("shelter_info")
         max_pages = int(cfg.get("max_pages", 5))
+        validate_details = bool(cfg.get("validate_details", True))
 
         sex_param = ""
         if len(criteria.sex) == 1:
@@ -147,7 +179,29 @@ class PetSmartCharitiesProvider(ShelterProvider):
                     if pet.pet_id not in results_by_id:
                         results_by_id[pet.pet_id] = pet
 
-        return list(results_by_id.values())
+        pets = list(results_by_id.values())
+        if not validate_details:
+            return pets
+
+        active_pets: list[Pet] = []
+        for pet in pets:
+            try:
+                detail_html = _http_get(f"{DETAIL_URL_PREFIX}/{pet.pet_id}")
+                is_stale, rescue_name = inspect_detail_html(detail_html)
+                if is_stale:
+                    print(
+                        f"[skip-stale] {pet.name} ({pet.pet_id}) appears already adopted "
+                        "on PetSmart Charities/Adopt-a-Pet"
+                    )
+                    continue
+                if rescue_name:
+                    loc_suffix = f" ({pet.city}, WA)" if pet.city else ""
+                    pet.source_name = f"{rescue_name}{loc_suffix}"
+            except Exception as exc:  # noqa: BLE001
+                print(f"[warn] Could not validate detail page for {pet.uid}: {exc}")
+            active_pets.append(pet)
+
+        return active_pets
 
     def _fetch_search(
         self,
@@ -264,7 +318,7 @@ class PetSmartCharitiesProvider(ShelterProvider):
                     age_months=age_months,
                     breed=breed,
                     color=color_label,
-                    url=f"{RESULT_URL_PREFIX}/{pet_id}",
+                    url=f"{ADOPTAPET_URL_PREFIX}/{pet_id}",
                     photo_url=photo_url,
                     shelter_info=shelter_info,
                     city=city or None,

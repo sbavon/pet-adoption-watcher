@@ -297,9 +297,36 @@ class TestPetSmartCharitiesProvider(unittest.TestCase):
         self.assertEqual([p.name for p in pets], ["Harley", "Lynley Lou"])
         self.assertIsNone(pets[0].photo_url)  # /no-id -> None
         self.assertEqual(pets[0].city, "Bellevue")
+        self.assertEqual(pets[0].url, "https://www.adoptapet.com/pet/50206788")
         self.assertIsNotNone(pets[1].photo_url)
         self.assertEqual(pets[1].city, "Kirkland")
         self.assertEqual(pets[1].source_name, "PetSmart Charities Eastside (Kirkland, WA)")
+
+    def test_inspect_detail_html_stale_vs_active(self) -> None:
+        from src.providers.petsmart_charities import inspect_detail_html
+
+        blank_adopted_html = """
+        <h1><span>Hi, I'm</span>
+          <span class="heading-1 block text-blue-700"></span>
+        </h1>
+        <dt>Currently Located At</dt>
+        <dd><span class="body-base">,</span></dd>
+        """
+        self.assertEqual(inspect_detail_html(blank_adopted_html), (True, None))
+
+        active_html = """
+        <h1><span>Hi, I'm</span>
+          <span class="heading-1 block text-blue-700">Freya</span>
+        </h1>
+        <dt>Currently Located At</dt>
+        <dd><span class="body-base">Purrfectly Paired Cat Rescue,</span></dd>
+        """
+        self.assertEqual(
+            inspect_detail_html(active_html), (False, "Purrfectly Paired Cat Rescue")
+        )
+
+        cookie_html = "<p>We couldn't load this pet. Please enable cookies.</p>"
+        self.assertEqual(inspect_detail_html(cookie_html), (False, None))
 
 
 class TestCrossSourceDedup(unittest.TestCase):
