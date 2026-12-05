@@ -133,5 +133,56 @@ class TestSeenState(unittest.TestCase):
             self.assertTrue(reloaded.is_seen("seattle_humane:62161167"))
 
 
+class TestGitHubIssueFormatting(unittest.TestCase):
+    def _pet(self, pet_id: str, name: str, source_id: str = "seattle_humane", source_name: str = "Seattle Humane") -> Pet:
+        return Pet(
+            source_id=source_id,
+            source_name=source_name,
+            pet_id=pet_id,
+            name=name,
+            species="cat",
+            sex="female",
+            age_text="7 months old",
+            age_months=7.0,
+            breed="Domestic Shorthair mix",
+            color="orange",
+            url=f"https://www.seattlehumane.org/pet-detail?pet={pet_id}",
+        )
+
+    def test_single_pet_title_and_body(self) -> None:
+        from src.notifiers.github_issue import format_issue_body, format_issue_title
+
+        pet = self._pet("62161167", "Kurama")
+        self.assertEqual(
+            format_issue_title([pet]),
+            "🐱 [Seattle Humane] Kurama — 7 months old, Orange",
+        )
+        body = format_issue_body([pet])
+        self.assertIn("### Kurama (`62161167`)", body)
+        self.assertNotIn("Found **", body)
+        self.assertIn("<!-- pet-uids: seattle_humane:62161167 -->", body)
+
+    def test_combined_digest_single_and_multi_shelter(self) -> None:
+        from src.notifiers.github_issue import format_issue_body, format_issue_title
+
+        p1 = self._pet("62161167", "Kurama")
+        p2 = self._pet("62168118", "Harley")
+        self.assertEqual(
+            format_issue_title([p1, p2]),
+            "🐱 2 New Matches (Seattle Humane): Kurama, Harley",
+        )
+        body = format_issue_body([p1, p2])
+        self.assertIn("Found **2** new matching pets:", body)
+        self.assertIn("| **Kurama** |", body)
+        self.assertIn("| **Harley** |", body)
+        self.assertIn("seattle_humane:62161167, seattle_humane:62168118", body)
+
+        p3 = self._pet("999", "Marmalade", source_id="other_shelter", source_name="Other Shelter")
+        self.assertEqual(
+            format_issue_title([p1, p3]),
+            "🐱 2 New Matches across 2 shelters: Kurama, Marmalade",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

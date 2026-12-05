@@ -25,33 +25,44 @@ class NtfyNotifier(Notifier):
         return bool(self.topic)
 
     def notify(self, pets: list[Pet]) -> None:
-        if not self.is_configured():
+        if not pets or not self.is_configured():
             return
 
         endpoint = f"{self.server}/{self.topic}"
-        for pet in pets:
+        if len(pets) == 1:
+            pet = pets[0]
             color = pet.color.title() if pet.color else "Orange"
-            body = (
-                f"{pet.name} ({pet.age_text}, {color}) at {pet.source_name}\n"
-                f"{pet.url}"
-            )
-            headers = {
-                "Title": f"New Cat Match: {pet.name} ({pet.source_name})",
-                "Priority": "high",
-                "Tags": "cat",
-                "Click": pet.url,
-                "User-Agent": "pet-adoption-watcher",
-            }
-            if pet.photo_url:
-                headers["Attach"] = pet.photo_url
-            if self.token:
-                headers["Authorization"] = f"Bearer {self.token}"
+            title = f"New Cat Match: {pet.name} ({pet.source_name})"
+            body = f"{pet.name} ({pet.age_text}, {color}) at {pet.source_name}\n{pet.url}"
+            click_url = pet.url
+            attach_url = pet.photo_url
+        else:
+            title = f"{len(pets)} New Cat Matches!"
+            lines = [
+                f"• {p.name} ({p.age_text}, {(p.color or 'Orange').title()}) — {p.source_name}\n  {p.url}"
+                for p in pets
+            ]
+            body = "\n".join(lines)
+            click_url = pets[0].url
+            attach_url = next((p.photo_url for p in pets if p.photo_url), None)
 
-            req = urllib.request.Request(
-                endpoint,
-                data=body.encode("utf-8"),
-                method="POST",
-                headers=headers,
-            )
-            with urllib.request.urlopen(req, timeout=20):
-                print(f"[ntfy] Sent push alert for {pet.uid}")
+        headers = {
+            "Title": title,
+            "Priority": "high",
+            "Tags": "cat",
+            "Click": click_url,
+            "User-Agent": "pet-adoption-watcher",
+        }
+        if attach_url:
+            headers["Attach"] = attach_url
+        if self.token:
+            headers["Authorization"] = f"Bearer {self.token}"
+
+        req = urllib.request.Request(
+            endpoint,
+            data=body.encode("utf-8"),
+            method="POST",
+            headers=headers,
+        )
+        with urllib.request.urlopen(req, timeout=20):
+            print(f"[ntfy] Sent combined push alert for {len(pets)} pet(s)")
