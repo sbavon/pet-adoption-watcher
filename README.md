@@ -12,10 +12,10 @@ Currently configured to monitor **Seattle Humane** for **orange female cats unde
 2. Each enabled shelter in `config.json` is fetched via its provider (`src/providers/`).
    - **Seattle Humane** is monitored via its real-time upstream **24Petconnect** feed (`PP1141`, updated every ~2 minutes) and links directly to `https://www.seattlehumane.org/pet-detail?pet=<ID>`.
 3. Every candidate matching species, sex, age, and coat color is checked against `data/seen_pets.json`.
-4. If any **new** matching pets are found, the watcher:
-   - Opens **one combined GitHub Issue** (1 email per run) summarizing all new matches with photos, ages, coat colors, and direct shelter links.
+4. If any **new** matching pets appear — **or a previously seen pet without a photo gets a photo uploaded** — the watcher:
+   - Opens **one combined GitHub Issue** (1 email per run) summarizing all updates (`🆕 New` and `📸 Photo Added`) with photos, ages, coat colors, and direct shelter links.
    - Optionally sends one combined push notification via **ntfy.sh**, **Discord**, or **Slack** if secrets are configured.
-   - Commits `data/seen_pets.json` so you won't get duplicate alerts for the same pet.
+   - Commits `data/seen_pets.json` so you won't get duplicate alerts for the same pet or photo.
 
 ---
 

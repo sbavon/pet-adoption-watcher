@@ -11,8 +11,9 @@ class ConsoleNotifier(Notifier):
 
     def notify(self, pets: list[Pet]) -> None:
         for pet in pets:
+            tag = "PHOTO ADDED" if pet.alert_reason == "photo_added" else "MATCH"
             print(
-                f"  [MATCH] {pet.name} ({pet.source_name}) | "
+                f"  [{tag}] {pet.name} ({pet.source_name}) | "
                 f"{pet.sex.title()}, {pet.age_text}, Color: {pet.color or 'unknown'} | "
                 f"{pet.url}"
             )
