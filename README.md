@@ -2,15 +2,16 @@
 
 Automated, zero-cost pet adoption monitor powered by **GitHub Actions** and pure Python 3 (no third-party dependencies).
 
-Currently configured to monitor **Seattle Humane** for **orange female cats under 1 year old** every 30 minutes, and designed with a modular provider + notifier architecture so you can easily add more shelters and adoption websites later.
+Currently configured to monitor **Seattle Humane** (`PP1141`) and **Seattle Animal Shelter** (`PP6177`) for **orange female cats under 1 year old** every 30 minutes, and designed with a modular provider + notifier architecture so you can easily add more shelters and adoption websites later.
 
 ---
 
 ## How It Works
 
 1. Every 30 minutes, `.github/workflows/watch.yml` runs `python3 main.py`.
-2. Each enabled shelter in `config.json` is fetched via its provider (`src/providers/`).
-   - **Seattle Humane** is monitored via its real-time upstream **24Petconnect** feed (`PP1141`, updated every ~2 minutes) and links directly to `https://www.seattlehumane.org/pet-detail?pet=<ID>`.
+2. Each enabled shelter in `config.json` is fetched via its provider (`src/providers/`):
+   - **Seattle Humane** via its real-time upstream **24Petconnect** feed (`PP1141`), linking directly to `https://www.seattlehumane.org/pet-detail?pet=<ID>`.
+   - **Seattle Animal Shelter** via its real-time upstream **24Petconnect** feed (`PP6177`), linking directly to the pet's listing (plus Seattle.gov adoption info).
 3. Every candidate matching species, sex, age, and coat color is checked against `data/seen_pets.json`.
 4. If any **new** matching pets appear — **or a previously seen pet without a photo gets a photo uploaded** — the watcher:
    - Opens **one combined GitHub Issue** (1 email per run) summarizing all updates (`🆕 New` and `📸 Photo Added`) with photos, ages, coat colors, and direct shelter links.
