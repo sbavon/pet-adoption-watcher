@@ -132,9 +132,57 @@ class TestSeenState(unittest.TestCase):
             reloaded = SeenPetsStore(state_path)
             self.assertTrue(reloaded.is_seen("seattle_humane:62161167"))
 
+    def test_photo_added_transition_alerts_once(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            state_path = Path(tmpdir) / "seen_pets.json"
+            store = SeenPetsStore(state_path)
+            pet_no_photo = Pet(
+                source_id="seattle_humane",
+                source_name="Seattle Humane",
+                pet_id="62168118",
+                name="Harley",
+                species="cat",
+                sex="female",
+                age_text="16 weeks old",
+                age_months=3.68,
+                breed="Domestic Mediumhair mix",
+                color="orange",
+                url="https://www.seattlehumane.org/pet-detail?pet=62168118",
+                photo_url=None,
+            )
+            store.mark_seen(pet_no_photo)
+            first_seen = store.seen[pet_no_photo.uid]["first_seen_utc"]
+            store.save()
+
+            # Still no photo -> no follow-up alert
+            reloaded = SeenPetsStore(state_path)
+            self.assertFalse(reloaded.needs_photo_alert(pet_no_photo))
+
+            # Photo uploaded -> triggers photo alert once
+            pet_with_photo = Pet(
+                **{**pet_no_photo.__dict__, "photo_url": "https://g.petango.com/photos/337/new.jpg"}
+            )
+            self.assertTrue(reloaded.needs_photo_alert(pet_with_photo))
+
+            reloaded.mark_seen(pet_with_photo)
+            reloaded.save()
+
+            after = SeenPetsStore(state_path)
+            self.assertFalse(after.needs_photo_alert(pet_with_photo))
+            self.assertTrue(after.has_photo(pet_with_photo.uid))
+            self.assertEqual(after.seen[pet_with_photo.uid]["first_seen_utc"], first_seen)
+            self.assertIn("photo_added_utc", after.seen[pet_with_photo.uid])
+
 
 class TestGitHubIssueFormatting(unittest.TestCase):
-    def _pet(self, pet_id: str, name: str, source_id: str = "seattle_humane", source_name: str = "Seattle Humane") -> Pet:
+    def _pet(
+        self,
+        pet_id: str,
+        name: str,
+        source_id: str = "seattle_humane",
+        source_name: str = "Seattle Humane",
+        alert_reason: str = "new",
+    ) -> Pet:
         return Pet(
             source_id=source_id,
             source_name=source_name,
@@ -147,6 +195,7 @@ class TestGitHubIssueFormatting(unittest.TestCase):
             breed="Domestic Shorthair mix",
             color="orange",
             url=f"https://www.seattlehumane.org/pet-detail?pet={pet_id}",
+            alert_reason=alert_reason,
         )
 
     def test_single_pet_title_and_body(self) -> None:
@@ -162,6 +211,12 @@ class TestGitHubIssueFormatting(unittest.TestCase):
         self.assertNotIn("Found **", body)
         self.assertIn("<!-- pet-uids: seattle_humane:62161167 -->", body)
 
+        photo_pet = self._pet("62168118", "Harley", alert_reason="photo_added")
+        self.assertEqual(
+            format_issue_title([photo_pet]),
+            "📸 [Seattle Humane] Harley — Photo Added! (7 months old, Orange)",
+        )
+
     def test_combined_digest_single_and_multi_shelter(self) -> None:
         from src.notifiers.github_issue import format_issue_body, format_issue_title
 
@@ -172,10 +227,20 @@ class TestGitHubIssueFormatting(unittest.TestCase):
             "🐱 2 New Matches (Seattle Humane): Kurama, Harley",
         )
         body = format_issue_body([p1, p2])
-        self.assertIn("Found **2** new matching pets:", body)
+        self.assertIn("Found **2** matching pet update(s):", body)
         self.assertIn("| **Kurama** |", body)
         self.assertIn("| **Harley** |", body)
         self.assertIn("seattle_humane:62161167, seattle_humane:62168118", body)
+
+        p2_photo = self._pet("62168118", "Harley", alert_reason="photo_added")
+        self.assertEqual(
+            format_issue_title([p1, p2_photo]),
+            "🐱 2 Cat Updates (Seattle Humane): Kurama (New), Harley (Photo Added)",
+        )
+        self.assertEqual(
+            format_issue_title([p2_photo, self._pet("62168032", "Reba", alert_reason="photo_added")]),
+            "📸 2 Photos Added (Seattle Humane): Harley, Reba",
+        )
 
         p3 = self._pet("999", "Marmalade", source_id="other_shelter", source_name="Other Shelter")
         self.assertEqual(

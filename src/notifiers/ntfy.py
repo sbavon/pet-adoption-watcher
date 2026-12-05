@@ -32,14 +32,16 @@ class NtfyNotifier(Notifier):
         if len(pets) == 1:
             pet = pets[0]
             color = pet.color.title() if pet.color else "Orange"
-            title = f"New Cat Match: {pet.name} ({pet.source_name})"
+            prefix = "Photo Added" if pet.alert_reason == "photo_added" else "New Cat Match"
+            title = f"{prefix}: {pet.name} ({pet.source_name})"
             body = f"{pet.name} ({pet.age_text}, {color}) at {pet.source_name}\n{pet.url}"
             click_url = pet.url
             attach_url = pet.photo_url
         else:
-            title = f"{len(pets)} New Cat Matches!"
+            title = f"{len(pets)} Cat Alert Updates!"
             lines = [
-                f"• {p.name} ({p.age_text}, {(p.color or 'Orange').title()}) — {p.source_name}\n  {p.url}"
+                f"• [{'Photo Added' if p.alert_reason == 'photo_added' else 'New'}] "
+                f"{p.name} ({p.age_text}, {(p.color or 'Orange').title()}) — {p.source_name}\n  {p.url}"
                 for p in pets
             ]
             body = "\n".join(lines)

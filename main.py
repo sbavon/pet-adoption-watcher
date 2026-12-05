@@ -34,6 +34,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="Check shelters and print matches without sending alerts or updating state.",
     )
+    parser.add_argument(
+        "--ignore-state",
+        action="store_true",
+        help="Send a sample alert for all currently matching pets without updating seen_pets.json.",
+    )
     return parser.parse_args(argv)
 
 
@@ -66,24 +71,45 @@ def main(argv: list[str] | None = None) -> int:
         )
         all_matches.extend(matched)
 
-    new_matches = [pet for pet in all_matches if not store.is_seen(pet.uid)]
-    print(
-        f"[summary] Total matches: {len(all_matches)} | "
-        f"New (unseen): {len(new_matches)}"
-    )
+    if args.ignore_state:
+        pets_to_alert: list[Pet] = []
+        for pet in all_matches:
+            pet.alert_reason = "new"
+            pets_to_alert.append(pet)
+        print(
+            f"[summary] Total matches: {len(all_matches)} | "
+            f"Sending sample alert for all {len(pets_to_alert)} match(es) (--ignore-state)"
+        )
+    else:
+        pets_to_alert = []
+        new_count = 0
+        photo_count = 0
+        for pet in all_matches:
+            if not store.is_seen(pet.uid):
+                pet.alert_reason = "new"
+                pets_to_alert.append(pet)
+                new_count += 1
+            elif store.needs_photo_alert(pet):
+                pet.alert_reason = "photo_added"
+                pets_to_alert.append(pet)
+                photo_count += 1
+        print(
+            f"[summary] Total matches: {len(all_matches)} | "
+            f"New: {new_count} | Photo added: {photo_count}"
+        )
 
-    if new_matches:
+    if pets_to_alert:
         notifiers = build_notifiers(config.notifiers, dry_run=args.dry_run)
         for notifier in notifiers:
-            notifier.notify(new_matches)
+            notifier.notify(pets_to_alert)
 
-        if not args.dry_run:
-            for pet in new_matches:
+        if not args.dry_run and not args.ignore_state:
+            for pet in pets_to_alert:
                 store.mark_seen(pet)
             store.save()
-            print(f"[state] Saved {len(new_matches)} new pet(s) to {args.state}")
+            print(f"[state] Updated state for {len(pets_to_alert)} pet(s) in {args.state}")
     else:
-        print("[summary] No new matching pets found.")
+        print("[summary] No new matching pets or newly added photos found.")
 
     # Fail workflow only if every enabled shelter errored
     enabled_count = sum(1 for s in config.shelters if s.enabled)

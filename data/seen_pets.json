@@ -7,6 +7,8 @@
       "age_text": "8 weeks old",
       "color": "white and orange",
       "url": "https://www.seattlehumane.org/pet-detail?pet=61955402",
+      "has_photo": true,
+      "photo_url": "https://g.petango.com/photos/337/d032f7de-f526-4d85-974b-e18a7c62e1e2.jpg",
       "first_seen_utc": "2026-12-05T01:54:00Z"
     },
     "seattle_humane:62161167": {
@@ -16,6 +18,8 @@
       "age_text": "7 months old",
       "color": "orange",
       "url": "https://www.seattlehumane.org/pet-detail?pet=62161167",
+      "has_photo": true,
+      "photo_url": "https://g.petango.com/photos/337/9345d0f2-3a17-4de0-a296-ce536b8d3ce5.jpg",
       "first_seen_utc": "2026-12-05T01:54:00Z"
     },
     "seattle_humane:62168032": {
@@ -25,6 +29,8 @@
       "age_text": "7 months old",
       "color": "white and orange",
       "url": "https://www.seattlehumane.org/pet-detail?pet=62168032",
+      "has_photo": false,
+      "photo_url": null,
       "first_seen_utc": "2026-12-05T01:54:00Z"
     },
     "seattle_humane:62168043": {
@@ -34,6 +40,8 @@
       "age_text": "7 months old",
       "color": "grey and orange",
       "url": "https://www.seattlehumane.org/pet-detail?pet=62168043",
+      "has_photo": false,
+      "photo_url": null,
       "first_seen_utc": "2026-12-05T01:54:00Z"
     },
     "seattle_humane:62168118": {
@@ -43,6 +51,8 @@
       "age_text": "16 weeks old",
       "color": "orange",
       "url": "https://www.seattlehumane.org/pet-detail?pet=62168118",
+      "has_photo": false,
+      "photo_url": null,
       "first_seen_utc": "2026-12-05T01:54:00Z"
     }
   }

@@ -29,8 +29,9 @@ class DiscordWebhookNotifier(Notifier):
             batch = pets[start : start + 10]
             embeds: list[dict[str, Any]] = []
             for pet in batch:
+                prefix = "📸 [Photo Added] " if pet.alert_reason == "photo_added" else "🐱 "
                 embed: dict[str, Any] = {
-                    "title": f"🐱 {pet.name} — {pet.source_name}",
+                    "title": f"{prefix}{pet.name} — {pet.source_name}",
                     "url": pet.url,
                     "color": 0xF97316,
                     "fields": [
@@ -76,16 +77,18 @@ class SlackWebhookNotifier(Notifier):
         if not pets or not self.is_configured():
             return
 
-        header = (
-            f":cat: *New Match at {pets[0].source_name}: {pets[0].name}*"
-            if len(pets) == 1
-            else f":cat: *{len(pets)} New Cat Matches Found!*"
-        )
+        if len(pets) == 1:
+            p0 = pets[0]
+            label = "Photo Added" if p0.alert_reason == "photo_added" else "New Match"
+            header = f":cat: *{label} at {p0.source_name}: {p0.name}*"
+        else:
+            header = f":cat: *{len(pets)} Cat Alert Updates!*"
         lines = [header]
         for pet in pets:
             color = pet.color.title() if pet.color else "Orange"
+            tag = "[Photo Added] " if pet.alert_reason == "photo_added" else ""
             lines.append(
-                f"• *{pet.name}* ({pet.source_name}) — "
+                f"• {tag}*{pet.name}* ({pet.source_name}) — "
                 f"{pet.age_text or 'Unknown'}, {pet.sex.title()}, {color} — {pet.url}"
             )
 

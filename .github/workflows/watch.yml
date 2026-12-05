@@ -5,6 +5,12 @@ on:
     # Runs every 30 minutes (free & unlimited on public repos)
     - cron: "*/30 * * * *"
   workflow_dispatch:
+    inputs:
+      ignore_state:
+        description: "Send a sample alert for all currently matching pets (ignores seen_pets.json)"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -33,9 +39,16 @@ jobs:
           NTFY_TOKEN: ${{ secrets.NTFY_TOKEN }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
-        run: python3 main.py
+          IGNORE_STATE: ${{ inputs.ignore_state == true }}
+        run: |
+          if [ "$IGNORE_STATE" = "true" ]; then
+            python3 main.py --ignore-state
+          else
+            python3 main.py
+          fi
 
       - name: Commit updated state if new matches were found
+        if: ${{ inputs.ignore_state != true }}
         run: |
           if [ -n "$(git status --porcelain data/seen_pets.json)" ]; then
             git config user.name "github-actions[bot]"

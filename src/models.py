@@ -26,6 +26,7 @@ class Pet:
     brought_date: Optional[str] = None
     description: Optional[str] = None
     shelter_info: Optional[str] = None
+    alert_reason: str = "new"  # "new" or "photo_added"
 
     @property
     def uid(self) -> str:

@@ -17,27 +17,49 @@ from ..models import Pet
 from .base import Notifier
 
 
+def _status_badge(pet: Pet) -> str:
+    return "📸 Photo Added" if pet.alert_reason == "photo_added" else "🆕 New"
+
+
 def format_issue_title(pets: list[Pet]) -> str:
-    """Build a concise issue title for one or multiple newly matched pets."""
+    """Build a concise issue title for one or multiple newly matched / photo-updated pets."""
     if len(pets) == 1:
         pet = pets[0]
         color = pet.color.title() if pet.color else "Orange"
         age = pet.age_text or "Under 1 year"
+        if pet.alert_reason == "photo_added":
+            return f"📸 [{pet.source_name}] {pet.name} — Photo Added! ({age}, {color})"
         return f"🐱 [{pet.source_name}] {pet.name} — {age}, {color}"
 
-    names = ", ".join(p.name for p in pets[:4])
+    all_photo = all(p.alert_reason == "photo_added" for p in pets)
+    any_photo = any(p.alert_reason == "photo_added" for p in pets)
+
+    if any_photo and not all_photo:
+        label_parts = [
+            f"{p.name} ({'Photo Added' if p.alert_reason == 'photo_added' else 'New'})"
+            for p in pets[:4]
+        ]
+        names = ", ".join(label_parts)
+    else:
+        names = ", ".join(p.name for p in pets[:4])
+
     if len(pets) > 4:
         names += f" +{len(pets) - 4} more"
 
     shelters = list(dict.fromkeys(p.source_name for p in pets))
-    if len(shelters) == 1:
-        return f"🐱 {len(pets)} New Matches ({shelters[0]}): {names}"
-    return f"🐱 {len(pets)} New Matches across {len(shelters)} shelters: {names}"
+    scope = f"({shelters[0]})" if len(shelters) == 1 else f"across {len(shelters)} shelters"
+
+    if all_photo:
+        return f"📸 {len(pets)} Photos Added {scope}: {names}"
+    if any_photo:
+        return f"🐱 {len(pets)} Cat Updates {scope}: {names}"
+    return f"🐱 {len(pets)} New Matches {scope}: {names}"
 
 
 def _format_pet_section(pet: Pet) -> list[str]:
     """Render detailed markdown block for a single pet."""
-    lines: list[str] = [f"### {pet.name} (`{pet.pet_id}`) — {pet.source_name}", ""]
+    badge = f" ({_status_badge(pet)})" if pet.alert_reason == "photo_added" else ""
+    lines: list[str] = [f"### {pet.name} (`{pet.pet_id}`) — {pet.source_name}{badge}", ""]
     if pet.photo_url:
         lines.append(f"![{pet.name}]({pet.photo_url})")
         lines.append("")
@@ -46,6 +68,7 @@ def _format_pet_section(pet: Pet) -> list[str]:
         [
             "| Field | Details |",
             "| --- | --- |",
+            f"| **Update** | {_status_badge(pet)} |",
             f"| **Shelter** | {pet.source_name} |",
             f"| **Species** | {pet.species.title()} |",
             f"| **Sex** | {pet.sex.title()} |",
@@ -78,17 +101,17 @@ def format_issue_body(pets: list[Pet]) -> str:
     if len(pets) > 1:
         lines.extend(
             [
-                f"Found **{len(pets)}** new matching pets:",
+                f"Found **{len(pets)}** matching pet update(s):",
                 "",
-                "| Name | Shelter | Age | Coat Color | Link |",
-                "| --- | --- | --- | --- | --- |",
+                "| Update | Name | Shelter | Age | Coat Color | Link |",
+                "| --- | --- | --- | --- | --- | --- |",
             ]
         )
         for pet in pets:
             color = pet.color.title() if pet.color else "Unknown"
             age = pet.age_text or "Unknown"
             lines.append(
-                f"| **{pet.name}** | {pet.source_name} | {age} | {color} | [View]({pet.url}) |"
+                f"| {_status_badge(pet)} | **{pet.name}** | {pet.source_name} | {age} | {color} | [View]({pet.url}) |"
             )
         lines.extend(["", "---", ""])
 
@@ -119,7 +142,8 @@ class GitHubIssueNotifier(Notifier):
 
         api_url = f"https://api.github.com/repos/{self.repo}/issues"
         shelter_labels = [pet.source_id.replace("_", "-") for pet in pets]
-        labels = list(dict.fromkeys([*self.base_labels, *shelter_labels]))
+        extra_labels = ["photo-added"] if any(p.alert_reason == "photo_added" for p in pets) else []
+        labels = list(dict.fromkeys([*self.base_labels, *extra_labels, *shelter_labels]))
         payload = {
             "title": format_issue_title(pets),
             "body": format_issue_body(pets),
