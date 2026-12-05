@@ -3,8 +3,9 @@
     "species": ["cat"],
     "sex": ["female"],
     "max_age_months": 12,
-    "color_keywords": ["orange", "ginger", "buff", "apricot", "marmalade"],
-    "exclude_color_keywords": []
+    "color_keywords": [],
+    "exclude_color_keywords": [],
+    "priority_color_keywords": ["orange", "ginger", "buff", "apricot", "marmalade"]
   },
   "shelters": [
     {
@@ -46,6 +47,7 @@
           "54": "orange or red",
           "55": "orange or red tabby"
         },
+        "include_all_colors": true,
         "state": "WA",
         "cities": [
           "Bellevue",

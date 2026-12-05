@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 from src.age_parser import parse_age_months
-from src.filters import matches_color_criteria, matches_criteria
+from src.filters import is_priority_pet, matches_color_criteria, matches_criteria
 from src.models import Pet, SearchCriteria
 from src.providers.petconnect24 import extract_color_from_description
 from src.state import SeenPetsStore
@@ -105,6 +105,26 @@ class TestFilters(unittest.TestCase):
         self.assertTrue(matches_color_criteria("orange", criteria))
         self.assertFalse(matches_color_criteria("white and orange", criteria))
         self.assertFalse(matches_color_criteria("grey and orange", criteria))
+
+    def test_all_colors_with_orange_priority(self) -> None:
+        criteria = SearchCriteria(
+            species=["cat"],
+            sex=["female"],
+            max_age_months=12.0,
+            color_keywords=[],
+            priority_color_keywords=["orange", "ginger", "buff"],
+        )
+        orange_pet = self._pet(color="white and orange")
+        black_pet = self._pet(color="black")
+        other_pet = self._pet(color="other")
+
+        self.assertTrue(matches_criteria(orange_pet, criteria))
+        self.assertTrue(matches_criteria(black_pet, criteria))
+        self.assertTrue(matches_criteria(other_pet, criteria))
+
+        self.assertTrue(is_priority_pet(orange_pet, criteria))
+        self.assertFalse(is_priority_pet(black_pet, criteria))
+        self.assertFalse(is_priority_pet(other_pet, criteria))
 
 
 class TestSeenState(unittest.TestCase):
@@ -248,6 +268,48 @@ class TestGitHubIssueFormatting(unittest.TestCase):
             "🐱 2 New Matches across 2 shelters: Kurama, Marmalade",
         )
 
+    def test_priority_and_mixed_batch_formatting(self) -> None:
+        from src.notifiers.github_issue import format_issue_body, format_issue_title
+
+        orange = Pet(
+            **{**self._pet("101", "Marmalade").__dict__, "color": "orange", "is_priority": True}
+        )
+        orange_photo = Pet(
+            **{
+                **self._pet("102", "Ginger", alert_reason="photo_added").__dict__,
+                "color": "orange",
+                "is_priority": True,
+            }
+        )
+        black = Pet(
+            **{**self._pet("201", "Luna").__dict__, "color": "black", "is_priority": False}
+        )
+
+        self.assertEqual(
+            format_issue_title([orange]),
+            "🧡 PRIORITY [Seattle Humane] Marmalade — 7 months old, Orange",
+        )
+        self.assertEqual(
+            format_issue_title([orange_photo]),
+            "🧡 PRIORITY 📸 [Seattle Humane] Ginger — Photo Added! (7 months old, Orange)",
+        )
+
+        # Mixed batch passed unsorted still puts orange first in title and body
+        mixed_title = format_issue_title([black, orange])
+        self.assertEqual(
+            mixed_title,
+            "🧡 PRIORITY: 1 Orange + 1 Other New Matches (Seattle Humane): 🧡 Marmalade, Luna",
+        )
+        mixed_body = format_issue_body([black, orange])
+        self.assertIn("Coat Color", mixed_body)
+        self.assertIn("## 🧡 Priority Matches (Orange)", mixed_body)
+        self.assertIn("## 🐱 Other Matches", mixed_body)
+        self.assertLess(
+            mixed_body.index("## 🧡 Priority Matches (Orange)"),
+            mixed_body.index("## 🐱 Other Matches"),
+        )
+        self.assertLess(mixed_body.index("**Marmalade**"), mixed_body.index("**Luna**"))
+
 
 class TestPetSmartCharitiesProvider(unittest.TestCase):
     def test_parse_cards_city_filter_and_no_photo(self) -> None:
@@ -327,6 +389,88 @@ class TestPetSmartCharitiesProvider(unittest.TestCase):
 
         cookie_html = "<p>We couldn't load this pet. Please enable cookies.</p>"
         self.assertEqual(inspect_detail_html(cookie_html), (False, None))
+
+    def test_include_all_colors_preserves_orange_tag(self) -> None:
+        from unittest.mock import patch
+
+        from src.models import ShelterConfig
+        from src.providers.petsmart_charities import PetSmartCharitiesProvider
+
+        shelter = ShelterConfig(
+            id="petsmart_charities_eastside",
+            name="PetSmart Charities Eastside",
+            provider="petsmart_charities",
+            config={
+                "ages": ["kitten"],
+                "color_ids": {"54": "orange or red"},
+                "include_all_colors": True,
+                "cities": ["Bellevue", "Woodinville"],
+            },
+        )
+        provider = PetSmartCharitiesProvider(shelter)
+
+        def fake_fetch_search(**kwargs: object) -> list[Pet]:
+            color_id = kwargs["color_id"]
+            color_label = str(kwargs["color_label"])
+            marmalade = Pet(
+                source_id=shelter.id,
+                source_name="PetSmart Charities Eastside (Woodinville, WA)",
+                pet_id="111",
+                name="Marmalade",
+                species="cat",
+                sex="female",
+                age_text="Kitten",
+                age_months=4.0,
+                breed="Domestic Shorthair",
+                color=color_label,
+                url="https://www.adoptapet.com/pet/111",
+                city="Woodinville",
+            )
+            if color_id == "54":
+                return [marmalade]
+            luna = Pet(
+                **{**marmalade.__dict__, "pet_id": "222", "name": "Luna", "color": color_label}
+            )
+            return [marmalade, luna]
+
+        with patch.object(provider, "_fetch_search", side_effect=fake_fetch_search):
+            pets = provider.fetch_pets(SearchCriteria(color_keywords=[]))
+
+        by_id = {p.pet_id: p for p in pets}
+        self.assertEqual(set(by_id.keys()), {"111", "222"})
+        self.assertEqual(by_id["111"].color, "orange or red")
+        self.assertEqual(by_id["222"].color, "other")
+
+
+class TestAlertSorting(unittest.TestCase):
+    def test_orange_priority_always_first(self) -> None:
+        from main import sort_pets_for_alert
+
+        def mk(pet_id: str, name: str, is_priority: bool, alert_reason: str) -> Pet:
+            return Pet(
+                source_id="seattle_humane",
+                source_name="Seattle Humane",
+                pet_id=pet_id,
+                name=name,
+                species="cat",
+                sex="female",
+                age_text="4 months old",
+                age_months=4.0,
+                breed="Domestic Shorthair",
+                color="orange" if is_priority else "black",
+                url=f"https://example.com/{pet_id}",
+                is_priority=is_priority,
+                alert_reason=alert_reason,
+            )
+
+        pets = [
+            mk("1", "Zelda", is_priority=False, alert_reason="photo_added"),
+            mk("2", "Aria", is_priority=False, alert_reason="new"),
+            mk("3", "Ginger", is_priority=True, alert_reason="photo_added"),
+            mk("4", "Clementine", is_priority=True, alert_reason="new"),
+        ]
+        ordered = sort_pets_for_alert(pets)
+        self.assertEqual([p.name for p in ordered], ["Clementine", "Ginger", "Aria", "Zelda"])
 
 
 class TestCrossSourceDedup(unittest.TestCase):

@@ -29,6 +29,11 @@ def load_config(path: str | Path) -> AppConfig:
             for k in raw_criteria.get("exclude_color_keywords", [])
             if k.strip()
         ],
+        priority_color_keywords=[
+            k.strip().lower()
+            for k in raw_criteria.get("priority_color_keywords", [])
+            if k.strip()
+        ],
     )
 
     shelters = [

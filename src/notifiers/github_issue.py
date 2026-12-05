@@ -18,47 +18,78 @@ from .base import Notifier
 
 
 def _status_badge(pet: Pet) -> str:
-    return "📸 Photo Added" if pet.alert_reason == "photo_added" else "🆕 New"
+    base = "📸 Photo Added" if pet.alert_reason == "photo_added" else "🆕 New"
+    if pet.is_priority:
+        return f"🧡 Priority · {base}"
+    return base
 
 
 def format_issue_title(pets: list[Pet]) -> str:
     """Build a concise issue title for one or multiple newly matched / photo-updated pets."""
-    if len(pets) == 1:
-        pet = pets[0]
-        color = pet.color.title() if pet.color else "Orange"
+    priority_pets = [p for p in pets if p.is_priority]
+    other_pets = [p for p in pets if not p.is_priority]
+    ordered = [*priority_pets, *other_pets]
+
+    if len(ordered) == 1:
+        pet = ordered[0]
+        color = pet.color.title() if pet.color else "Unknown"
         age = pet.age_text or "Under 1 year"
+        if pet.is_priority:
+            if pet.alert_reason == "photo_added":
+                return f"🧡 PRIORITY 📸 [{pet.source_name}] {pet.name} — Photo Added! ({age}, {color})"
+            return f"🧡 PRIORITY [{pet.source_name}] {pet.name} — {age}, {color}"
         if pet.alert_reason == "photo_added":
             return f"📸 [{pet.source_name}] {pet.name} — Photo Added! ({age}, {color})"
         return f"🐱 [{pet.source_name}] {pet.name} — {age}, {color}"
 
-    all_photo = all(p.alert_reason == "photo_added" for p in pets)
-    any_photo = any(p.alert_reason == "photo_added" for p in pets)
+    priority_count = len(priority_pets)
+    other_count = len(other_pets)
+    is_mixed = priority_count > 0 and other_count > 0
 
-    if any_photo and not all_photo:
-        label_parts = [
-            f"{p.name} ({'Photo Added' if p.alert_reason == 'photo_added' else 'New'})"
-            for p in pets[:4]
-        ]
-        names = ", ".join(label_parts)
-    else:
-        names = ", ".join(p.name for p in pets[:4])
+    all_photo = all(p.alert_reason == "photo_added" for p in ordered)
+    any_photo = any(p.alert_reason == "photo_added" for p in ordered)
 
-    if len(pets) > 4:
-        names += f" +{len(pets) - 4} more"
+    name_parts: list[str] = []
+    for p in ordered[:4]:
+        star = "🧡 " if (is_mixed and p.is_priority) else ""
+        if any_photo and not all_photo:
+            reason = "Photo Added" if p.alert_reason == "photo_added" else "New"
+            name_parts.append(f"{star}{p.name} ({reason})")
+        else:
+            name_parts.append(f"{star}{p.name}")
+    names = ", ".join(name_parts)
 
-    shelters = list(dict.fromkeys(p.source_name for p in pets))
+    if len(ordered) > 4:
+        names += f" +{len(ordered) - 4} more"
+
+    shelters = list(dict.fromkeys(p.source_name for p in ordered))
     scope = f"({shelters[0]})" if len(shelters) == 1 else f"across {len(shelters)} shelters"
 
+    if is_mixed:
+        if all_photo:
+            return f"🧡 PRIORITY: {priority_count} Orange + {other_count} Other Photos Added {scope}: {names}"
+        if any_photo:
+            return f"🧡 PRIORITY: {priority_count} Orange + {other_count} Other Cat Updates {scope}: {names}"
+        return f"🧡 PRIORITY: {priority_count} Orange + {other_count} Other New Matches {scope}: {names}"
+
+    if priority_count > 0:
+        if all_photo:
+            return f"🧡 PRIORITY 📸 {len(ordered)} Photos Added {scope}: {names}"
+        if any_photo:
+            return f"🧡 PRIORITY {len(ordered)} Cat Updates {scope}: {names}"
+        return f"🧡 PRIORITY {len(ordered)} New Matches {scope}: {names}"
+
     if all_photo:
-        return f"📸 {len(pets)} Photos Added {scope}: {names}"
+        return f"📸 {len(ordered)} Photos Added {scope}: {names}"
     if any_photo:
-        return f"🐱 {len(pets)} Cat Updates {scope}: {names}"
-    return f"🐱 {len(pets)} New Matches {scope}: {names}"
+        return f"🐱 {len(ordered)} Cat Updates {scope}: {names}"
+    return f"🐱 {len(ordered)} New Matches {scope}: {names}"
 
 
 def _format_pet_section(pet: Pet) -> list[str]:
     """Render detailed markdown block for a single pet."""
-    badge = f" ({_status_badge(pet)})" if pet.alert_reason == "photo_added" else ""
+    show_badge = pet.is_priority or pet.alert_reason == "photo_added"
+    badge = f" ({_status_badge(pet)})" if show_badge else ""
     lines: list[str] = [f"### {pet.name} (`{pet.pet_id}`) — {pet.source_name}{badge}", ""]
     if pet.photo_url:
         lines.append(f"![{pet.name}]({pet.photo_url})")
@@ -95,19 +126,33 @@ def _format_pet_section(pet: Pet) -> list[str]:
 
 
 def format_issue_body(pets: list[Pet]) -> str:
-    """Render a single issue body covering one or multiple pets."""
+    """Render a single issue body covering one or multiple pets (priority first)."""
+    priority_pets = [p for p in pets if p.is_priority]
+    other_pets = [p for p in pets if not p.is_priority]
+    ordered = [*priority_pets, *other_pets]
+
     lines: list[str] = []
 
-    if len(pets) > 1:
+    if len(ordered) > 1:
+        if priority_pets and other_pets:
+            header = (
+                f"Found **{len(ordered)}** matching pet update(s) "
+                f"(**{len(priority_pets)} 🧡 priority orange**, {len(other_pets)} other):"
+            )
+        elif priority_pets:
+            header = f"Found **{len(ordered)}** 🧡 priority orange pet update(s):"
+        else:
+            header = f"Found **{len(ordered)}** matching pet update(s):"
+
         lines.extend(
             [
-                f"Found **{len(pets)}** matching pet update(s):",
+                header,
                 "",
                 "| Update | Name | Shelter | Age | Coat Color | Link |",
                 "| --- | --- | --- | --- | --- | --- |",
             ]
         )
-        for pet in pets:
+        for pet in ordered:
             color = pet.color.title() if pet.color else "Unknown"
             age = pet.age_text or "Unknown"
             lines.append(
@@ -115,12 +160,24 @@ def format_issue_body(pets: list[Pet]) -> str:
             )
         lines.extend(["", "---", ""])
 
-    for idx, pet in enumerate(pets):
-        if idx > 0:
-            lines.extend(["", "---", ""])
-        lines.extend(_format_pet_section(pet))
+    if priority_pets and other_pets:
+        lines.extend(["## 🧡 Priority Matches (Orange)", ""])
+        for idx, pet in enumerate(priority_pets):
+            if idx > 0:
+                lines.extend(["", "---", ""])
+            lines.extend(_format_pet_section(pet))
+        lines.extend(["", "---", "", "## 🐱 Other Matches", ""])
+        for idx, pet in enumerate(other_pets):
+            if idx > 0:
+                lines.extend(["", "---", ""])
+            lines.extend(_format_pet_section(pet))
+    else:
+        for idx, pet in enumerate(ordered):
+            if idx > 0:
+                lines.extend(["", "---", ""])
+            lines.extend(_format_pet_section(pet))
 
-    uids = ", ".join(pet.uid for pet in pets)
+    uids = ", ".join(pet.uid for pet in ordered)
     lines.extend(["", f"<!-- pet-uids: {uids} -->"])
     return "\n".join(lines)
 
@@ -142,7 +199,11 @@ class GitHubIssueNotifier(Notifier):
 
         api_url = f"https://api.github.com/repos/{self.repo}/issues"
         shelter_labels = [pet.source_id.replace("_", "-") for pet in pets]
-        extra_labels = ["photo-added"] if any(p.alert_reason == "photo_added" for p in pets) else []
+        extra_labels: list[str] = []
+        if any(p.is_priority for p in pets):
+            extra_labels.append("priority-orange")
+        if any(p.alert_reason == "photo_added" for p in pets):
+            extra_labels.append("photo-added")
         labels = list(dict.fromkeys([*self.base_labels, *extra_labels, *shelter_labels]))
         payload = {
             "title": format_issue_title(pets),
