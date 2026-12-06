@@ -1,9 +1,6 @@
 name: Watch Adoptable Pets
 
 on:
-  schedule:
-    # Fallback hourly check at off-peak minute :17 (primary schedule is Google Apps Script workflow_dispatch)
-    - cron: "17 * * * *"
   workflow_dispatch:
     inputs:
       ignore_state:
