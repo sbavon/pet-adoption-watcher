@@ -469,6 +469,18 @@
       "first_seen_utc": "2026-12-05T19:50:25Z",
       "city": "Seattle"
     },
+    "seattle_animal_shelter:62165578": {
+      "source_id": "seattle_animal_shelter",
+      "pet_id": "62165578",
+      "name": "Zaza",
+      "age_text": "10 weeks old",
+      "color": "grey and white",
+      "url": "https://24petconnect.com/DetailsMain/PP6177/62165578",
+      "has_photo": true,
+      "photo_url": "https://g.petango.com/photos/2681/05dd20f5-1981-493a-9109-72c562a09a69.jpg",
+      "first_seen_utc": "2026-12-06T17:29:53Z",
+      "city": "Seattle"
+    },
     "seattle_animal_shelter:62172521": {
       "source_id": "seattle_animal_shelter",
       "pet_id": "62172521",
