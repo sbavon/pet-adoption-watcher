@@ -427,10 +427,11 @@
       "age_text": "Young",
       "color": "other",
       "url": "https://www.adoptapet.com/pet/50207054",
-      "has_photo": false,
-      "photo_url": null,
+      "has_photo": true,
+      "photo_url": "https://media.adoptapet.com/image/upload/d_Fallback-Photo_Cat-v3.png/c_auto,g_auto,w_135,ar_27:28,dpr_2/f_auto,q_auto/1357169875",
       "first_seen_utc": "2026-12-05T19:50:25Z",
-      "city": "Bellevue"
+      "city": "Bellevue",
+      "photo_added_utc": "2026-12-06T00:43:06Z"
     },
     "seattle_animal_shelter:61865885": {
       "source_id": "seattle_animal_shelter",
