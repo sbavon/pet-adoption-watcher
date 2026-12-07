@@ -94,7 +94,8 @@
       "has_photo": true,
       "photo_url": "https://media.adoptapet.com/image/upload/d_Fallback-Photo_Cat-v3.png/c_auto,g_auto,w_135,ar_27:28,dpr_2/f_auto,q_auto/1280160896",
       "first_seen_utc": "2026-12-07T16:29:44Z",
-      "city": "Kirkland"
+      "city": "Kirkland",
+      "status": "stale_adopted"
     },
     "petsmart_charities_eastside:46995182": {
       "source_id": "petsmart_charities_eastside",
@@ -106,7 +107,8 @@
       "has_photo": true,
       "photo_url": "https://media.adoptapet.com/image/upload/d_Fallback-Photo_Cat-v3.png/c_auto,g_auto,w_135,ar_27:28,dpr_2/f_auto,q_auto/1281066488",
       "first_seen_utc": "2026-12-07T16:29:44Z",
-      "city": "Kirkland"
+      "city": "Kirkland",
+      "status": "stale_adopted"
     },
     "petsmart_charities_eastside:48088945": {
       "source_id": "petsmart_charities_eastside",

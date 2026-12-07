@@ -567,5 +567,151 @@ class TestCrossSourceDedup(unittest.TestCase):
             self.assertEqual([p.pet_id for p in kept], ["99999999", "46995182"])
 
 
+class TestStalePersistenceAndDeferral(unittest.TestCase):
+    def _pet(self, pet_id: str, name: str, photo_url: str | None = None) -> Pet:
+        return Pet(
+            source_id="petsmart_charities_eastside",
+            source_name="PetSmart Charities Eastside (Kirkland, WA)",
+            pet_id=pet_id,
+            name=name,
+            species="cat",
+            sex="female",
+            age_text="Kitten",
+            age_months=4.0,
+            breed="Domestic Shorthair",
+            color="orange or red",
+            url=f"https://www.adoptapet.com/pet/{pet_id}",
+            photo_url=photo_url,
+            city="Kirkland",
+        )
+
+    def test_classify_detail_html_three_states(self) -> None:
+        from src.providers.petsmart_charities import classify_detail_html
+
+        blank = '<h1><span>Hi, I\'m</span><span class="heading-1"></span></h1>'
+        active = (
+            '<h1><span>Hi, I\'m</span><span class="heading-1">Mochi</span></h1>'
+            '<dt>Currently Located At</dt><dd><span>Homeward Pet,</span></dd>'
+        )
+        interstitial = "<p>We couldn't load this pet. Please enable cookies.</p>"
+
+        self.assertEqual(classify_detail_html(blank), ("stale", None))
+        self.assertEqual(classify_detail_html(active), ("active", "Homeward Pet"))
+        self.assertEqual(classify_detail_html(interstitial), ("unverified", None))
+
+    def test_mark_stale_persists_and_blocks_photo_alerts(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            state_path = Path(tmpdir) / "seen_pets.json"
+            store = SeenPetsStore(state_path)
+            ghost = self._pet("46995182", "Lynley Lou", photo_url=None)
+            store.record_unverified(ghost)
+            self.assertEqual(store.unverified_attempts(ghost.uid), 1)
+
+            store.mark_stale(ghost)
+            store.save()
+
+            reloaded = SeenPetsStore(state_path)
+            self.assertTrue(reloaded.is_seen(ghost.uid))
+            self.assertTrue(reloaded.is_stale(ghost.uid))
+            self.assertEqual(reloaded.unverified_attempts(ghost.uid), 0)
+            ghost_with_photo = self._pet("46995182", "Lynley Lou", photo_url="https://example.com/a.jpg")
+            self.assertFalse(reloaded.needs_photo_alert(ghost_with_photo))
+
+    def test_main_persists_stale_and_defers_unverified_one_run(self) -> None:
+        import json
+        from unittest.mock import patch
+
+        import main as watcher_main
+        from src.providers.base import ShelterProvider, ValidationResult
+
+        ghost = self._pet("46995182", "Lynley Lou")
+        real_new = self._pet("50239021", "Dot")
+        real_new.color = "other"
+
+        class FakeProvider(ShelterProvider):
+            run_index = 0
+
+            def fetch_pets(self, criteria: SearchCriteria) -> list[Pet]:
+                return [
+                    Pet(**ghost.__dict__),
+                    Pet(**real_new.__dict__),
+                ]
+
+            def validate_candidates_detailed(self, pets: list[Pet]) -> ValidationResult:
+                res = ValidationResult()
+                for pet in pets:
+                    if pet.pet_id == "46995182":
+                        # Run 1 detects stale; Run 2 simulates cookie interstitial!
+                        if FakeProvider.run_index == 1:
+                            res.stale.append(pet)
+                        else:
+                            res.unverified.append(pet)
+                    else:
+                        # Both Run 1 and Run 2 return unverified for Dot
+                        res.unverified.append(pet)
+                return res
+
+        notified_batches: list[list[str]] = []
+
+        class FakeNotifier:
+            def notify(self, pets: list[Pet]) -> None:
+                notified_batches.append([p.pet_id for p in pets])
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cfg_path = Path(tmpdir) / "config.json"
+            state_path = Path(tmpdir) / "seen_pets.json"
+            cfg_path.write_text(
+                json.dumps(
+                    {
+                        "criteria": {
+                            "species": ["cat"],
+                            "sex": ["female"],
+                            "max_age_months": 12,
+                            "color_keywords": [],
+                            "priority_color_keywords": ["orange"],
+                        },
+                        "shelters": [
+                            {
+                                "id": "petsmart_charities_eastside",
+                                "name": "PetSmart Charities Eastside",
+                                "provider": "petsmart_charities",
+                                "enabled": True,
+                                "config": {"max_unverified_defers": 1},
+                            }
+                        ],
+                        "notifiers": {},
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            with (
+                patch.object(watcher_main, "build_provider", side_effect=lambda s: FakeProvider(s)),
+                patch.object(watcher_main, "build_notifiers", return_value=[FakeNotifier()]),
+            ):
+                # Run 1: Lynley Lou confirmed stale -> saved as stale_adopted; Dot unverified -> deferred
+                FakeProvider.run_index = 1
+                self.assertEqual(
+                    watcher_main.main(["--config", str(cfg_path), "--state", str(state_path)]), 0
+                )
+                self.assertEqual(notified_batches, [])
+
+                store_after_1 = SeenPetsStore(state_path)
+                self.assertTrue(store_after_1.is_stale(ghost.uid))
+                self.assertFalse(store_after_1.is_seen(real_new.uid))
+                self.assertEqual(store_after_1.unverified_attempts(real_new.uid), 1)
+
+                # Run 2: Lynley Lou stays permanently skipped (even on interstitial!); Dot promoted & alerted
+                FakeProvider.run_index = 2
+                self.assertEqual(
+                    watcher_main.main(["--config", str(cfg_path), "--state", str(state_path)]), 0
+                )
+                self.assertEqual(notified_batches, [["50239021"]])
+
+                store_after_2 = SeenPetsStore(state_path)
+                self.assertTrue(store_after_2.is_seen(real_new.uid))
+                self.assertEqual(store_after_2.unverified_attempts(real_new.uid), 0)
+
+
 if __name__ == "__main__":
     unittest.main()
