@@ -457,6 +457,18 @@
       "first_seen_utc": "2026-12-07T04:29:47Z",
       "city": "Bellevue"
     },
+    "petsmart_charities_eastside:50239021": {
+      "source_id": "petsmart_charities_eastside",
+      "pet_id": "50239021",
+      "name": "Dot",
+      "age_text": "Young",
+      "color": "other",
+      "url": "https://www.adoptapet.com/pet/50239021",
+      "has_photo": true,
+      "photo_url": "https://media.adoptapet.com/image/upload/d_Fallback-Photo_Cat-v3.png/c_auto,g_auto,w_135,ar_27:28,dpr_2/f_auto,q_auto/1357415439",
+      "first_seen_utc": "2026-12-07T11:29:46Z",
+      "city": "Kirkland"
+    },
     "seattle_animal_shelter:61865885": {
       "source_id": "seattle_animal_shelter",
       "pet_id": "61865885",
