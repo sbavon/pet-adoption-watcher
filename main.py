@@ -128,6 +128,8 @@ def main(argv: list[str] | None = None) -> int:
     }
 
     providers_by_id: dict[str, ShelterProvider] = {}
+    shelters_by_id = {s.id: s for s in config.shelters}
+    checked_source_ids: set[str] = set()
     all_matches: list[Pet] = []
     shelter_errors = 0
 
@@ -152,6 +154,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"[error] Failed checking {shelter.name}: {exc}", file=sys.stderr)
             continue
 
+        checked_source_ids.add(shelter.id)
         matched = [pet for pet in pets if matches_criteria(pet, config.criteria)]
         if only_cities:
             matched = [
@@ -187,6 +190,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.ignore_state or args.seed_state:
         pets_to_alert: list[Pet] = []
         for pet in all_matches:
+            if store.is_stale(pet.uid):
+                continue
             pet.alert_reason = "new"
             pets_to_alert.append(pet)
     else:
@@ -200,6 +205,8 @@ def main(argv: list[str] | None = None) -> int:
                 pets_to_alert.append(pet)
 
     # Validate/enrich only candidates that will be alerted or seeded
+    confirmed_stale: list[Pet] = []
+    deferred_unverified: list[Pet] = []
     if pets_to_alert:
         validated: list[Pet] = []
         by_source: dict[str, list[Pet]] = {}
@@ -207,10 +214,32 @@ def main(argv: list[str] | None = None) -> int:
             by_source.setdefault(pet.source_id, []).append(pet)
         for source_id, group in by_source.items():
             provider = providers_by_id.get(source_id)
-            if provider is not None:
-                validated.extend(provider.validate_candidates(group))
-            else:
+            if provider is None:
                 validated.extend(group)
+                continue
+            outcome = provider.validate_candidates_detailed(group)
+            validated.extend(outcome.active)
+            confirmed_stale.extend(outcome.stale)
+
+            shelter_cfg = shelters_by_id[source_id].config if source_id in shelters_by_id else {}
+            max_defers = int(shelter_cfg.get("max_unverified_defers", 1))
+            for pet in outcome.unverified:
+                if args.ignore_state or args.seed_state:
+                    validated.append(pet)
+                    continue
+                prev_attempts = store.unverified_attempts(pet.uid)
+                if prev_attempts < max_defers:
+                    deferred_unverified.append(pet)
+                    print(
+                        f"[defer-unverified] {pet.name} ({pet.pet_id}) detail page unverified "
+                        f"(attempt {prev_attempts + 1}/{max_defers}); retrying next run"
+                    )
+                else:
+                    print(
+                        f"[promote-unverified] {pet.name} ({pet.pet_id}) still listed after "
+                        f"{prev_attempts} deferred check(s); alerting now"
+                    )
+                    validated.append(pet)
         pets_to_alert = sort_pets_for_alert(validated)
 
     priority_count = sum(1 for p in pets_to_alert if p.is_priority)
@@ -220,10 +249,13 @@ def main(argv: list[str] | None = None) -> int:
     if args.seed_state:
         for pet in pets_to_alert:
             store.mark_seen(pet)
+        for pet in confirmed_stale:
+            store.mark_stale(pet)
         store.save()
         print(
             f"[seed] Recorded {len(pets_to_alert)} active match(es) "
-            f"({priority_count} priority) into {args.state} without sending alerts."
+            f"({priority_count} priority) and {len(confirmed_stale)} stale listing(s) "
+            f"into {args.state} without sending alerts."
         )
     elif args.ignore_state:
         print(
@@ -232,9 +264,15 @@ def main(argv: list[str] | None = None) -> int:
             f"({priority_count} priority) (--ignore-state)"
         )
     else:
+        extras = []
+        if confirmed_stale:
+            extras.append(f"Stale skipped: {len(confirmed_stale)}")
+        if deferred_unverified:
+            extras.append(f"Deferred: {len(deferred_unverified)}")
+        extra_str = (" | " + " | ".join(extras)) if extras else ""
         print(
             f"[summary] Total matches: {len(all_matches)} | "
-            f"New: {new_count} | Photo added: {photo_count} | Priority: {priority_count}"
+            f"New: {new_count} | Photo added: {photo_count} | Priority: {priority_count}{extra_str}"
         )
 
     if not args.seed_state:
@@ -242,14 +280,32 @@ def main(argv: list[str] | None = None) -> int:
             notifiers = build_notifiers(config.notifiers, dry_run=args.dry_run)
             for notifier in notifiers:
                 notifier.notify(pets_to_alert)
-
-            if not args.dry_run and not args.ignore_state:
-                for pet in pets_to_alert:
-                    store.mark_seen(pet)
-                store.save()
-                print(f"[state] Updated state for {len(pets_to_alert)} pet(s) in {args.state}")
         else:
             print("[summary] No new matching pets or newly added photos found.")
+
+        if not args.dry_run and not args.ignore_state:
+            state_dirty = False
+            for pet in pets_to_alert:
+                store.mark_seen(pet)
+                state_dirty = True
+            for pet in confirmed_stale:
+                store.mark_stale(pet)
+                state_dirty = True
+            for pet in deferred_unverified:
+                store.record_unverified(pet)
+                state_dirty = True
+            if not only_cities and store.prune_pending(
+                checked_source_ids=checked_source_ids,
+                current_uids={p.uid for p in all_matches},
+            ):
+                state_dirty = True
+            if state_dirty:
+                store.save()
+                print(
+                    f"[state] Saved state updates to {args.state} "
+                    f"(alerted: {len(pets_to_alert)}, stale: {len(confirmed_stale)}, "
+                    f"deferred: {len(deferred_unverified)})"
+                )
 
     # Fail workflow only if every enabled shelter errored
     enabled_count = sum(1 for s in config.shelters if s.enabled)

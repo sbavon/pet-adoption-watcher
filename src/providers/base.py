@@ -3,8 +3,18 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from dataclasses import dataclass, field
 
 from ..models import Pet, SearchCriteria, ShelterConfig
+
+
+@dataclass
+class ValidationResult:
+    """Outcome of provider candidate validation right before alerting."""
+
+    active: list[Pet] = field(default_factory=list)
+    stale: list[Pet] = field(default_factory=list)
+    unverified: list[Pet] = field(default_factory=list)
 
 
 class ShelterProvider(ABC):
@@ -30,10 +40,14 @@ class ShelterProvider(ABC):
         """
 
     def validate_candidates(self, pets: list[Pet]) -> list[Pet]:
-        """Optionally validate or enrich candidate pets right before alerting.
+        """Optionally validate or enrich candidate pets right before alerting."""
+        return self.validate_candidates_detailed(pets).active
+
+    def validate_candidates_detailed(self, pets: list[Pet]) -> ValidationResult:
+        """Validate candidates and distinguish active, confirmed-stale, and unverified pets.
 
         Called only on pets that are about to trigger an alert (after criteria
         filtering, cross-source deduplication, and seen-state filtering) so
         providers can skip expensive per-pet detail fetches on already-seen pets.
         """
-        return pets
+        return ValidationResult(active=list(pets))

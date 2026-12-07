@@ -23,7 +23,7 @@ from concurrent.futures import ThreadPoolExecutor
 from typing import Optional
 
 from ..models import Pet, SearchCriteria
-from .base import ShelterProvider
+from .base import ShelterProvider, ValidationResult
 
 SEARCH_URL = "https://petsmartcharities.org/adopt-a-pet/find-a-pet"
 DETAIL_URL_PREFIX = "https://petsmartcharities.org/adopt-a-pet/find-a-pet/results"
@@ -92,26 +92,30 @@ def parse_location_city_state(location_text: str) -> tuple[str, str]:
     return cleaned.title(), ""
 
 
-def inspect_detail_html(detail_html: str) -> tuple[bool, Optional[str]]:
-    """Inspect a PetSmart Charities detail page.
+def classify_detail_html(detail_html: str) -> tuple[str, Optional[str]]:
+    """Classify a PetSmart Charities detail page response.
 
     Returns:
-        (is_stale_adopted, rescue_name)
-        - When a pet has already been adopted on Adopt-a-Pet, PetSmart Charities
-          renders an unpopulated template with "Hi, I'm" followed by an empty
-          heading span -> returns (True, None).
-        - When active details render -> returns (False, rescue_name_or_None).
-        - When a cookie interstitial renders -> returns (False, None).
+        (status, rescue_name) where status is one of:
+        - "stale": unpopulated template ("Hi, I'm" + empty heading span) -> already adopted.
+        - "active": populated detail page with pet name and optional rescue name.
+        - "unverified": cookie interstitial or non-detail HTML -> cannot confirm active/stale.
     """
     heading_m = _DETAIL_HEADING_NAME_RE.search(detail_html)
     if heading_m:
         heading_name = _clean_text(heading_m.group(1))
         if not heading_name:
-            return True, None
+            return "stale", None
         rescue_m = _DETAIL_RESCUE_RE.search(detail_html)
         rescue = _clean_text(rescue_m.group(1)).strip(" ,") if rescue_m else ""
-        return False, (rescue or None)
-    return False, None
+        return "active", (rescue or None)
+    return "unverified", None
+
+
+def inspect_detail_html(detail_html: str) -> tuple[bool, Optional[str]]:
+    """Backward-compatible helper returning (is_stale_adopted, rescue_name)."""
+    status, rescue = classify_detail_html(detail_html)
+    return status == "stale", rescue
 
 
 def _http_get(url: str, timeout: int = 20, retries: int = 2) -> str:
@@ -203,32 +207,43 @@ class PetSmartCharitiesProvider(ShelterProvider):
 
         return list(results_by_id.values())
 
-    def validate_candidates(self, pets: list[Pet]) -> list[Pet]:
-        """Filter stale/already-adopted ghost listings and enrich rescue names in parallel."""
+    def validate_candidates_detailed(self, pets: list[Pet]) -> ValidationResult:
+        """Classify candidates into active, stale/already-adopted, or unverified in parallel."""
         if not pets or not bool(self.shelter.config.get("validate_details", True)):
-            return pets
+            return ValidationResult(active=list(pets))
 
-        def _validate_one(pet: Pet) -> Optional[Pet]:
+        def _validate_one(pet: Pet) -> tuple[str, Pet]:
             try:
                 detail_html = _http_get(f"{DETAIL_URL_PREFIX}/{pet.pet_id}")
-                is_stale, rescue_name = inspect_detail_html(detail_html)
-                if is_stale:
+                status, rescue_name = classify_detail_html(detail_html)
+                if status == "stale":
                     print(
                         f"[skip-stale] {pet.name} ({pet.pet_id}) appears already adopted "
                         "on PetSmart Charities/Adopt-a-Pet"
                     )
-                    return None
-                if rescue_name:
-                    loc_suffix = f" ({pet.city}, WA)" if pet.city else ""
-                    pet.source_name = f"{rescue_name}{loc_suffix}"
+                    return "stale", pet
+                if status == "active":
+                    if rescue_name:
+                        loc_suffix = f" ({pet.city}, WA)" if pet.city else ""
+                        pet.source_name = f"{rescue_name}{loc_suffix}"
+                    return "active", pet
+                return "unverified", pet
             except Exception as exc:  # noqa: BLE001
                 print(f"[warn] Could not validate detail page for {pet.uid}: {exc}")
-            return pet
+                return "unverified", pet
 
         with ThreadPoolExecutor(max_workers=5) as pool:
-            validated = list(pool.map(_validate_one, pets))
+            outcomes = list(pool.map(_validate_one, pets))
 
-        return [pet for pet in validated if pet is not None]
+        result = ValidationResult()
+        for status, pet in outcomes:
+            if status == "active":
+                result.active.append(pet)
+            elif status == "stale":
+                result.stale.append(pet)
+            else:
+                result.unverified.append(pet)
+        return result
 
     def _fetch_search(
         self,
