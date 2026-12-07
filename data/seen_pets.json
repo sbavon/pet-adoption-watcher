@@ -132,6 +132,18 @@
       "first_seen_utc": "2026-12-05T19:50:25Z",
       "city": "Kirkland"
     },
+    "petsmart_charities_eastside:49289220": {
+      "source_id": "petsmart_charities_eastside",
+      "pet_id": "49289220",
+      "name": "Sylvia",
+      "age_text": "Young",
+      "color": "other",
+      "url": "https://www.adoptapet.com/pet/49289220",
+      "has_photo": true,
+      "photo_url": "https://media.adoptapet.com/image/upload/d_Fallback-Photo_Cat-v3.png/c_auto,g_auto,w_135,ar_27:28,dpr_2/f_auto,q_auto/1357340776",
+      "first_seen_utc": "2026-12-07T00:29:54Z",
+      "city": "Bellevue"
+    },
     "petsmart_charities_eastside:49457251": {
       "source_id": "petsmart_charities_eastside",
       "pet_id": "49457251",
