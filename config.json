@@ -5,7 +5,8 @@
     "max_age_months": 12,
     "color_keywords": [],
     "exclude_color_keywords": [],
-    "priority_color_keywords": ["orange", "ginger", "buff", "apricot", "marmalade"]
+    "priority_color_keywords": ["orange", "ginger", "buff", "apricot", "marmalade"],
+    "require_photo_for_non_priority": true
   },
   "shelters": [
     {

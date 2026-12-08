@@ -34,6 +34,9 @@ def load_config(path: str | Path) -> AppConfig:
             for k in raw_criteria.get("priority_color_keywords", [])
             if k.strip()
         ],
+        require_photo_for_non_priority=bool(
+            raw_criteria.get("require_photo_for_non_priority", False)
+        ),
     )
 
     shelters = [

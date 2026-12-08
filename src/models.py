@@ -46,6 +46,7 @@ class SearchCriteria:
     color_keywords: list[str] = field(default_factory=list)
     exclude_color_keywords: list[str] = field(default_factory=list)
     priority_color_keywords: list[str] = field(default_factory=list)
+    require_photo_for_non_priority: bool = False
 
 
 @dataclass
