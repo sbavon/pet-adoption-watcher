@@ -1022,6 +1022,18 @@
       "photo_url": "https://g.petango.com/photos/337/55c30273-63e7-488f-a47a-6e0f6865d54e.jpg",
       "first_seen_utc": "2026-12-05T19:50:25Z",
       "city": "Bellevue"
+    },
+    "seattle_humane:62190126": {
+      "source_id": "seattle_humane",
+      "pet_id": "62190126",
+      "name": "Amore",
+      "age_text": "9 weeks old",
+      "color": "black",
+      "url": "https://www.seattlehumane.org/pet-detail?pet=62190126",
+      "has_photo": false,
+      "photo_url": null,
+      "first_seen_utc": "2026-12-08T17:29:40Z",
+      "city": "Bellevue"
     }
   }
 }
