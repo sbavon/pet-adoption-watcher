@@ -192,17 +192,36 @@ def main(argv: list[str] | None = None) -> int:
         for pet in all_matches:
             if store.is_stale(pet.uid):
                 continue
+            if (
+                config.criteria.require_photo_for_non_priority
+                and not pet.is_priority
+                and not pet.photo_url
+            ):
+                continue
             pet.alert_reason = "new"
             pets_to_alert.append(pet)
     else:
         pets_to_alert = []
+        skipped_no_photo = 0
         for pet in all_matches:
+            if (
+                config.criteria.require_photo_for_non_priority
+                and not pet.is_priority
+                and not pet.photo_url
+            ):
+                skipped_no_photo += 1
+                continue
             if not store.is_seen(pet.uid):
                 pet.alert_reason = "new"
                 pets_to_alert.append(pet)
             elif store.needs_photo_alert(pet):
                 pet.alert_reason = "photo_added"
                 pets_to_alert.append(pet)
+        if skipped_no_photo:
+            print(
+                f"[info] Waiting on photo for {skipped_no_photo} non-priority pet(s) "
+                "(will alert once photo is uploaded)."
+            )
 
     # Validate/enrich only candidates that will be alerted or seeded
     confirmed_stale: list[Pet] = []

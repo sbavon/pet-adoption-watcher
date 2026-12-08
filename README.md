@@ -52,11 +52,13 @@ Edit `config.json` directly in GitHub:
   "max_age_months": 12,
   "color_keywords": [],
   "exclude_color_keywords": [],
-  "priority_color_keywords": ["orange", "ginger", "buff", "apricot", "marmalade"]
+  "priority_color_keywords": ["orange", "ginger", "buff", "apricot", "marmalade"],
+  "require_photo_for_non_priority": true
 }
 ```
 
 - **Currently matching all colors** (`"color_keywords": []`) while highlighting any coat matching `"priority_color_keywords"` at the top of every alert (`🧡 PRIORITY`).
+- **Non-orange cats wait for a photo** (`"require_photo_for_non_priority": true`): non-orange kittens without a photo yet are skipped silently and alert once their photo is uploaded; priority orange kittens still alert immediately even before a photo is posted (with a `📸 Photo Added` follow-up once their photo arrives).
 - **Want orange cats ONLY (hide non-orange cats)?**
   Copy the list into `"color_keywords"` and set `"include_all_colors": false` under `petsmart_charities_eastside`.
 - **Want pure orange / orange tabby only (exclude calicos / orange-and-white)?**

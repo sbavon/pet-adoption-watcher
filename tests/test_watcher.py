@@ -712,6 +712,115 @@ class TestStalePersistenceAndDeferral(unittest.TestCase):
                 self.assertTrue(store_after_2.is_seen(real_new.uid))
                 self.assertEqual(store_after_2.unverified_attempts(real_new.uid), 0)
 
+    def test_non_priority_requires_photo_while_orange_alerts_immediately(self) -> None:
+        import json
+        from unittest.mock import patch
+
+        import main as watcher_main
+        from src.providers.base import ShelterProvider
+
+        class FakeShelterProvider(ShelterProvider):
+            pets_for_run: list[Pet] = []
+
+            def fetch_pets(self, criteria: SearchCriteria) -> list[Pet]:
+                return [Pet(**p.__dict__) for p in FakeShelterProvider.pets_for_run]
+
+        notified_batches: list[list[tuple[str, str]]] = []
+
+        class FakeNotifier:
+            def notify(self, pets: list[Pet]) -> None:
+                notified_batches.append([(p.name, p.alert_reason) for p in pets])
+
+        orange_no_photo = Pet(
+            source_id="seattle_humane",
+            source_name="Seattle Humane",
+            pet_id="101",
+            name="Harley",
+            species="cat",
+            sex="female",
+            age_text="16 weeks old",
+            age_months=4.0,
+            breed="Domestic Shorthair",
+            color="orange",
+            url="https://www.seattlehumane.org/pet-detail?pet=101",
+            photo_url=None,
+        )
+        black_no_photo = Pet(
+            source_id="seattle_humane",
+            source_name="Seattle Humane",
+            pet_id="102",
+            name="Amore",
+            species="cat",
+            sex="female",
+            age_text="9 weeks old",
+            age_months=2.1,
+            breed="Domestic Shorthair",
+            color="black",
+            url="https://www.seattlehumane.org/pet-detail?pet=102",
+            photo_url=None,
+        )
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cfg_path = Path(tmpdir) / "config.json"
+            state_path = Path(tmpdir) / "seen_pets.json"
+            cfg_path.write_text(
+                json.dumps(
+                    {
+                        "criteria": {
+                            "species": ["cat"],
+                            "sex": ["female"],
+                            "max_age_months": 12,
+                            "color_keywords": [],
+                            "priority_color_keywords": ["orange"],
+                            "require_photo_for_non_priority": True,
+                        },
+                        "shelters": [
+                            {
+                                "id": "seattle_humane",
+                                "name": "Seattle Humane",
+                                "provider": "24petconnect",
+                                "enabled": True,
+                                "config": {},
+                            }
+                        ],
+                        "notifiers": {},
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            with (
+                patch.object(
+                    watcher_main, "build_provider", side_effect=lambda s: FakeShelterProvider(s)
+                ),
+                patch.object(watcher_main, "build_notifiers", return_value=[FakeNotifier()]),
+            ):
+                # Run 1: both have no photo -> ONLY orange alerts; black waits silently
+                FakeShelterProvider.pets_for_run = [orange_no_photo, black_no_photo]
+                self.assertEqual(
+                    watcher_main.main(["--config", str(cfg_path), "--state", str(state_path)]), 0
+                )
+                self.assertEqual(notified_batches, [[("Harley", "new")]])
+
+                store_after_1 = SeenPetsStore(state_path)
+                self.assertTrue(store_after_1.is_seen(orange_no_photo.uid))
+                self.assertFalse(store_after_1.is_seen(black_no_photo.uid))
+
+                # Run 2: both get photos -> orange alerts as photo_added, black alerts as new
+                orange_with_photo = Pet(
+                    **{**orange_no_photo.__dict__, "photo_url": "https://example.com/harley.jpg"}
+                )
+                black_with_photo = Pet(
+                    **{**black_no_photo.__dict__, "photo_url": "https://example.com/amore.jpg"}
+                )
+                FakeShelterProvider.pets_for_run = [orange_with_photo, black_with_photo]
+                self.assertEqual(
+                    watcher_main.main(["--config", str(cfg_path), "--state", str(state_path)]), 0
+                )
+                self.assertEqual(
+                    notified_batches[1], [("Harley", "photo_added"), ("Amore", "new")]
+                )
+
 
 if __name__ == "__main__":
     unittest.main()
