@@ -658,10 +658,11 @@
       "age_text": "11 weeks old",
       "color": "black and white",
       "url": "https://www.seattlehumane.org/pet-detail?pet=62018806",
-      "has_photo": false,
-      "photo_url": null,
+      "has_photo": true,
+      "photo_url": "https://g.petango.com/photos/337/475f3f64-8cd9-4f7d-a4a8-2456c17ce676.jpg",
       "first_seen_utc": "2026-12-08T18:29:58Z",
-      "city": "Bellevue"
+      "city": "Bellevue",
+      "photo_added_utc": "2026-12-08T20:30:02Z"
     },
     "seattle_humane:62049228": {
       "source_id": "seattle_humane",
@@ -855,10 +856,11 @@
       "age_text": "7 months old",
       "color": "grey",
       "url": "https://www.seattlehumane.org/pet-detail?pet=62167945",
-      "has_photo": false,
-      "photo_url": null,
+      "has_photo": true,
+      "photo_url": "https://g.petango.com/photos/337/1caa5873-aa80-42ca-9322-564be9937706.jpg",
       "first_seen_utc": "2026-12-05T19:50:25Z",
-      "city": "Bellevue"
+      "city": "Bellevue",
+      "photo_added_utc": "2026-12-08T20:30:02Z"
     },
     "seattle_humane:62167950": {
       "source_id": "seattle_humane",
@@ -867,10 +869,11 @@
       "age_text": "7 months old",
       "color": "brown and grey",
       "url": "https://www.seattlehumane.org/pet-detail?pet=62167950",
-      "has_photo": false,
-      "photo_url": null,
+      "has_photo": true,
+      "photo_url": "https://g.petango.com/photos/337/50065252-29ab-4057-9267-55bd60d24ca2.jpg",
       "first_seen_utc": "2026-12-05T19:50:25Z",
-      "city": "Bellevue"
+      "city": "Bellevue",
+      "photo_added_utc": "2026-12-08T20:30:02Z"
     },
     "seattle_humane:62167966": {
       "source_id": "seattle_humane",
@@ -1042,10 +1045,11 @@
       "age_text": "9 weeks old",
       "color": "black",
       "url": "https://www.seattlehumane.org/pet-detail?pet=62190126",
-      "has_photo": false,
-      "photo_url": null,
+      "has_photo": true,
+      "photo_url": "https://g.petango.com/photos/337/33cb7ebc-9f04-4af9-a074-8ea254a1e780.jpeg",
       "first_seen_utc": "2026-12-08T17:29:40Z",
-      "city": "Bellevue"
+      "city": "Bellevue",
+      "photo_added_utc": "2026-12-08T20:30:02Z"
     }
   }
 }
