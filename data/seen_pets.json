@@ -1051,5 +1051,34 @@
       "city": "Bellevue",
       "photo_added_utc": "2026-12-08T20:30:02Z"
     }
+  },
+  "pending": {
+    "petsmart_charities_eastside:50258915": {
+      "source_id": "petsmart_charities_eastside",
+      "pet_id": "50258915",
+      "name": "Key Lime",
+      "attempts": 1,
+      "first_deferred_utc": "2026-12-09T00:29:40Z",
+      "last_deferred_utc": "2026-12-09T00:29:40Z",
+      "city": "Woodinville"
+    },
+    "petsmart_charities_eastside:50258916": {
+      "source_id": "petsmart_charities_eastside",
+      "pet_id": "50258916",
+      "name": "Lemon Meringue",
+      "attempts": 1,
+      "first_deferred_utc": "2026-12-09T00:29:40Z",
+      "last_deferred_utc": "2026-12-09T00:29:40Z",
+      "city": "Woodinville"
+    },
+    "petsmart_charities_eastside:50258917": {
+      "source_id": "petsmart_charities_eastside",
+      "pet_id": "50258917",
+      "name": "Banana Cream",
+      "attempts": 1,
+      "first_deferred_utc": "2026-12-09T00:29:40Z",
+      "last_deferred_utc": "2026-12-09T00:29:40Z",
+      "city": "Woodinville"
+    }
   }
 }
