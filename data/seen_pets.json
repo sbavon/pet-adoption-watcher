@@ -603,6 +603,18 @@
       "first_seen_utc": "2026-12-09T02:29:44Z",
       "city": "Woodinville"
     },
+    "petsmart_charities_eastside:50263560": {
+      "source_id": "petsmart_charities_eastside",
+      "pet_id": "50263560",
+      "name": "Ninja",
+      "age_text": "Kitten",
+      "color": "other",
+      "url": "https://www.adoptapet.com/pet/50263560",
+      "has_photo": true,
+      "photo_url": "https://media.adoptapet.com/image/upload/d_Fallback-Photo_Cat-v3.png/c_auto,g_auto,w_135,ar_27:28,dpr_2/f_auto,q_auto/1357940253",
+      "first_seen_utc": "2026-12-09T13:29:41Z",
+      "city": "Woodinville"
+    },
     "seattle_animal_shelter:61865885": {
       "source_id": "seattle_animal_shelter",
       "pet_id": "61865885",
@@ -1098,17 +1110,6 @@
       "first_seen_utc": "2026-12-08T17:29:40Z",
       "city": "Bellevue",
       "photo_added_utc": "2026-12-08T20:30:02Z"
-    }
-  },
-  "pending": {
-    "petsmart_charities_eastside:50263560": {
-      "source_id": "petsmart_charities_eastside",
-      "pet_id": "50263560",
-      "name": "Ninja",
-      "attempts": 1,
-      "first_deferred_utc": "2026-12-09T12:29:40Z",
-      "last_deferred_utc": "2026-12-09T12:29:40Z",
-      "city": "Woodinville"
     }
   }
 }
