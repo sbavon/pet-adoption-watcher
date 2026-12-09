@@ -1099,5 +1099,16 @@
       "city": "Bellevue",
       "photo_added_utc": "2026-12-08T20:30:02Z"
     }
+  },
+  "pending": {
+    "petsmart_charities_eastside:50263560": {
+      "source_id": "petsmart_charities_eastside",
+      "pet_id": "50263560",
+      "name": "Ninja",
+      "attempts": 1,
+      "first_deferred_utc": "2026-12-09T12:29:40Z",
+      "last_deferred_utc": "2026-12-09T12:29:40Z",
+      "city": "Woodinville"
+    }
   }
 }
