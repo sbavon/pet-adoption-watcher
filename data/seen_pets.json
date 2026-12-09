@@ -615,6 +615,18 @@
       "first_seen_utc": "2026-12-09T13:29:41Z",
       "city": "Woodinville"
     },
+    "seattle_animal_shelter:61682142": {
+      "source_id": "seattle_animal_shelter",
+      "pet_id": "61682142",
+      "name": "Queen",
+      "age_text": "7 months old",
+      "color": "brown and white",
+      "url": "https://24petconnect.com/DetailsMain/PP6177/61682142",
+      "has_photo": true,
+      "photo_url": "https://g.petango.com/photos/2681/e3868a59-7de0-4788-be41-7c708213e26c.jpg",
+      "first_seen_utc": "2026-12-09T23:29:50Z",
+      "city": "Seattle"
+    },
     "seattle_animal_shelter:61865885": {
       "source_id": "seattle_animal_shelter",
       "pet_id": "61865885",
