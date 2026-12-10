@@ -1123,5 +1123,25 @@
       "city": "Bellevue",
       "photo_added_utc": "2026-12-08T20:30:02Z"
     }
+  },
+  "pending": {
+    "petsmart_charities_eastside:49914493": {
+      "source_id": "petsmart_charities_eastside",
+      "pet_id": "49914493",
+      "name": "Silk",
+      "attempts": 1,
+      "first_deferred_utc": "2026-12-10T22:29:42Z",
+      "last_deferred_utc": "2026-12-10T22:29:42Z",
+      "city": "Woodinville"
+    },
+    "petsmart_charities_eastside:49914497": {
+      "source_id": "petsmart_charities_eastside",
+      "pet_id": "49914497",
+      "name": "Wool",
+      "attempts": 1,
+      "first_deferred_utc": "2026-12-10T22:29:42Z",
+      "last_deferred_utc": "2026-12-10T22:29:42Z",
+      "city": "Woodinville"
+    }
   }
 }
