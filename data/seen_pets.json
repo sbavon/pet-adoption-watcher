@@ -398,6 +398,30 @@
       "first_seen_utc": "2026-12-05T19:50:25Z",
       "city": "Woodinville"
     },
+    "petsmart_charities_eastside:50112944": {
+      "source_id": "petsmart_charities_eastside",
+      "pet_id": "50112944",
+      "name": "Vega",
+      "age_text": "Kitten",
+      "color": "other",
+      "url": "https://www.adoptapet.com/pet/50112944",
+      "has_photo": true,
+      "photo_url": "https://media.adoptapet.com/image/upload/d_Fallback-Photo_Cat-v3.png/c_auto,g_auto,w_135,ar_27:28,dpr_2/f_auto,q_auto/1356077603",
+      "first_seen_utc": "2026-12-11T20:29:50Z",
+      "city": "Woodinville"
+    },
+    "petsmart_charities_eastside:50112949": {
+      "source_id": "petsmart_charities_eastside",
+      "pet_id": "50112949",
+      "name": "Regulus",
+      "age_text": "Kitten",
+      "color": "other",
+      "url": "https://www.adoptapet.com/pet/50112949",
+      "has_photo": true,
+      "photo_url": "https://media.adoptapet.com/image/upload/d_Fallback-Photo_Cat-v3.png/c_auto,g_auto,w_135,ar_27:28,dpr_2/f_auto,q_auto/1354298544",
+      "first_seen_utc": "2026-12-11T20:29:50Z",
+      "city": "Woodinville"
+    },
     "petsmart_charities_eastside:50166516": {
       "source_id": "petsmart_charities_eastside",
       "pet_id": "50166516",
@@ -662,6 +686,30 @@
       "photo_url": "https://media.adoptapet.com/image/upload/d_Fallback-Photo_Cat-v3.png/c_auto,g_auto,w_135,ar_27:28,dpr_2/f_auto,q_auto/1358398978",
       "first_seen_utc": "2026-12-11T01:29:51Z",
       "city": "Bellevue"
+    },
+    "petsmart_charities_eastside:50295971": {
+      "source_id": "petsmart_charities_eastside",
+      "pet_id": "50295971",
+      "name": "Perdita",
+      "age_text": "Young",
+      "color": "other",
+      "url": "https://www.adoptapet.com/pet/50295971",
+      "has_photo": true,
+      "photo_url": "https://media.adoptapet.com/image/upload/d_Fallback-Photo_Cat-v3.png/c_auto,g_auto,w_135,ar_27:28,dpr_2/f_auto,q_auto/1358572373",
+      "first_seen_utc": "2026-12-11T20:29:50Z",
+      "city": "Bellevue"
+    },
+    "petsmart_charities_eastside:50296544": {
+      "source_id": "petsmart_charities_eastside",
+      "pet_id": "50296544",
+      "name": "Layla",
+      "age_text": "Kitten",
+      "color": "other",
+      "url": "https://www.adoptapet.com/pet/50296544",
+      "has_photo": true,
+      "photo_url": "https://media.adoptapet.com/image/upload/d_Fallback-Photo_Cat-v3.png/c_auto,g_auto,w_135,ar_27:28,dpr_2/f_auto,q_auto/1358582733",
+      "first_seen_utc": "2026-12-11T20:29:50Z",
+      "city": "Woodinville"
     },
     "seattle_animal_shelter:61682142": {
       "source_id": "seattle_animal_shelter",
@@ -931,6 +979,18 @@
       "first_seen_utc": "2026-12-05T19:50:25Z",
       "city": "Bellevue",
       "photo_added_utc": "2026-12-05T21:57:59Z"
+    },
+    "seattle_humane:62083270": {
+      "source_id": "seattle_humane",
+      "pet_id": "62083270",
+      "name": "Ivy",
+      "age_text": "6 months old",
+      "color": "brown and orange",
+      "url": "https://www.seattlehumane.org/pet-detail?pet=62083270",
+      "has_photo": false,
+      "photo_url": null,
+      "first_seen_utc": "2026-12-11T20:29:50Z",
+      "city": "Bellevue"
     },
     "seattle_humane:62083271": {
       "source_id": "seattle_humane",
@@ -1245,40 +1305,22 @@
     }
   },
   "pending": {
-    "petsmart_charities_eastside:50112944": {
+    "petsmart_charities_eastside:50297141": {
       "source_id": "petsmart_charities_eastside",
-      "pet_id": "50112944",
-      "name": "Vega",
+      "pet_id": "50297141",
+      "name": "Dottie",
       "attempts": 1,
-      "first_deferred_utc": "2026-12-11T19:29:40Z",
-      "last_deferred_utc": "2026-12-11T19:29:40Z",
+      "first_deferred_utc": "2026-12-11T20:29:50Z",
+      "last_deferred_utc": "2026-12-11T20:29:50Z",
       "city": "Woodinville"
     },
-    "petsmart_charities_eastside:50112949": {
+    "petsmart_charities_eastside:50297144": {
       "source_id": "petsmart_charities_eastside",
-      "pet_id": "50112949",
-      "name": "Regulus",
+      "pet_id": "50297144",
+      "name": "Gracie",
       "attempts": 1,
-      "first_deferred_utc": "2026-12-11T19:29:40Z",
-      "last_deferred_utc": "2026-12-11T19:29:40Z",
-      "city": "Woodinville"
-    },
-    "petsmart_charities_eastside:50295971": {
-      "source_id": "petsmart_charities_eastside",
-      "pet_id": "50295971",
-      "name": "Perdita",
-      "attempts": 1,
-      "first_deferred_utc": "2026-12-11T19:29:40Z",
-      "last_deferred_utc": "2026-12-11T19:29:40Z",
-      "city": "Bellevue"
-    },
-    "petsmart_charities_eastside:50296544": {
-      "source_id": "petsmart_charities_eastside",
-      "pet_id": "50296544",
-      "name": "Layla",
-      "attempts": 1,
-      "first_deferred_utc": "2026-12-11T19:29:40Z",
-      "last_deferred_utc": "2026-12-11T19:29:40Z",
+      "first_deferred_utc": "2026-12-11T20:29:50Z",
+      "last_deferred_utc": "2026-12-11T20:29:50Z",
       "city": "Woodinville"
     }
   }
