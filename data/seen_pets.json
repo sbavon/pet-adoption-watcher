@@ -711,6 +711,30 @@
       "first_seen_utc": "2026-12-11T20:29:50Z",
       "city": "Woodinville"
     },
+    "petsmart_charities_eastside:50297141": {
+      "source_id": "petsmart_charities_eastside",
+      "pet_id": "50297141",
+      "name": "Dottie",
+      "age_text": "Kitten",
+      "color": "other",
+      "url": "https://www.adoptapet.com/pet/50297141",
+      "has_photo": true,
+      "photo_url": "https://media.adoptapet.com/image/upload/d_Fallback-Photo_Cat-v3.png/c_auto,g_auto,w_135,ar_27:28,dpr_2/f_auto,q_auto/1358597750",
+      "first_seen_utc": "2026-12-11T21:29:51Z",
+      "city": "Woodinville"
+    },
+    "petsmart_charities_eastside:50297144": {
+      "source_id": "petsmart_charities_eastside",
+      "pet_id": "50297144",
+      "name": "Gracie",
+      "age_text": "Kitten",
+      "color": "other",
+      "url": "https://www.adoptapet.com/pet/50297144",
+      "has_photo": true,
+      "photo_url": "https://media.adoptapet.com/image/upload/d_Fallback-Photo_Cat-v3.png/c_auto,g_auto,w_135,ar_27:28,dpr_2/f_auto,q_auto/1358597789",
+      "first_seen_utc": "2026-12-11T21:29:51Z",
+      "city": "Woodinville"
+    },
     "seattle_animal_shelter:61682142": {
       "source_id": "seattle_animal_shelter",
       "pet_id": "61682142",
@@ -1302,26 +1326,6 @@
       "photo_url": "https://g.petango.com/photos/337/48d44e1f-dc8d-483a-8ac5-b4f0f94a3c82.jpg",
       "first_seen_utc": "2026-12-11T03:29:43Z",
       "city": "Bellevue"
-    }
-  },
-  "pending": {
-    "petsmart_charities_eastside:50297141": {
-      "source_id": "petsmart_charities_eastside",
-      "pet_id": "50297141",
-      "name": "Dottie",
-      "attempts": 1,
-      "first_deferred_utc": "2026-12-11T20:29:50Z",
-      "last_deferred_utc": "2026-12-11T20:29:50Z",
-      "city": "Woodinville"
-    },
-    "petsmart_charities_eastside:50297144": {
-      "source_id": "petsmart_charities_eastside",
-      "pet_id": "50297144",
-      "name": "Gracie",
-      "attempts": 1,
-      "first_deferred_utc": "2026-12-11T20:29:50Z",
-      "last_deferred_utc": "2026-12-11T20:29:50Z",
-      "city": "Woodinville"
     }
   }
 }
