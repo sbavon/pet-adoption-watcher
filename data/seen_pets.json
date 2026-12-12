@@ -1327,5 +1327,16 @@
       "first_seen_utc": "2026-12-11T03:29:43Z",
       "city": "Bellevue"
     }
+  },
+  "pending": {
+    "petsmart_charities_eastside:50300807": {
+      "source_id": "petsmart_charities_eastside",
+      "pet_id": "50300807",
+      "name": "Dorota",
+      "attempts": 1,
+      "first_deferred_utc": "2026-12-12T00:29:47Z",
+      "last_deferred_utc": "2026-12-12T00:29:47Z",
+      "city": "Bellevue"
+    }
   }
 }
