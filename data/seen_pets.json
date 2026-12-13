@@ -1,5 +1,17 @@
 {
   "seen": {
+    "petsmart_charities_eastside:44713545": {
+      "source_id": "petsmart_charities_eastside",
+      "pet_id": "44713545",
+      "name": "Stormi",
+      "age_text": "Young",
+      "color": "other",
+      "url": "https://www.adoptapet.com/pet/44713545",
+      "has_photo": true,
+      "photo_url": "https://media.adoptapet.com/image/upload/d_Fallback-Photo_Cat-v3.png/c_auto,g_auto,w_135,ar_27:28,dpr_2/f_auto,q_auto/1358938404",
+      "first_seen_utc": "2026-12-13T06:29:38Z",
+      "city": "Bellevue"
+    },
     "petsmart_charities_eastside:45782883": {
       "source_id": "petsmart_charities_eastside",
       "pet_id": "45782883",
@@ -1361,17 +1373,6 @@
       "has_photo": true,
       "photo_url": "https://g.petango.com/photos/337/48d44e1f-dc8d-483a-8ac5-b4f0f94a3c82.jpg",
       "first_seen_utc": "2026-12-11T03:29:43Z",
-      "city": "Bellevue"
-    }
-  },
-  "pending": {
-    "petsmart_charities_eastside:44713545": {
-      "source_id": "petsmart_charities_eastside",
-      "pet_id": "44713545",
-      "name": "Stormi",
-      "attempts": 1,
-      "first_deferred_utc": "2026-12-13T05:29:37Z",
-      "last_deferred_utc": "2026-12-13T05:29:37Z",
       "city": "Bellevue"
     }
   }
