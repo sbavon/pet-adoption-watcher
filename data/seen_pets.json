@@ -1362,6 +1362,18 @@
       "first_seen_utc": "2026-12-05T19:50:25Z",
       "city": "Bellevue"
     },
+    "seattle_humane:62168692": {
+      "source_id": "seattle_humane",
+      "pet_id": "62168692",
+      "name": "Pitter",
+      "age_text": "9 weeks old",
+      "color": "brown and black",
+      "url": "https://www.seattlehumane.org/pet-detail?pet=62168692",
+      "has_photo": true,
+      "photo_url": "https://g.petango.com/photos/337/8d4d0bdd-bc64-435d-9363-7d639e6e7629.jpg",
+      "first_seen_utc": "2026-12-14T02:34:03Z",
+      "city": "Bellevue"
+    },
     "seattle_humane:62190126": {
       "source_id": "seattle_humane",
       "pet_id": "62190126",
