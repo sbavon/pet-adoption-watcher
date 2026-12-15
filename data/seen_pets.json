@@ -747,6 +747,18 @@
       "first_seen_utc": "2026-12-11T21:29:51Z",
       "city": "Woodinville"
     },
+    "petsmart_charities_eastside:50336258": {
+      "source_id": "petsmart_charities_eastside",
+      "pet_id": "50336258",
+      "name": "Ember",
+      "age_text": "Young",
+      "color": "other",
+      "url": "https://www.adoptapet.com/pet/50336258",
+      "has_photo": true,
+      "photo_url": "https://media.adoptapet.com/image/upload/d_Fallback-Photo_Cat-v3.png/c_auto,g_auto,w_135,ar_27:28,dpr_2/f_auto,q_auto/1359566343",
+      "first_seen_utc": "2026-12-15T23:29:42Z",
+      "city": "Bellevue"
+    },
     "petsmart_charities_eastside:50336893": {
       "source_id": "petsmart_charities_eastside",
       "pet_id": "50336893",
@@ -1529,17 +1541,6 @@
       "has_photo": false,
       "photo_url": null,
       "first_seen_utc": "2026-12-15T02:29:42Z",
-      "city": "Bellevue"
-    }
-  },
-  "pending": {
-    "petsmart_charities_eastside:50336258": {
-      "source_id": "petsmart_charities_eastside",
-      "pet_id": "50336258",
-      "name": "Ember",
-      "attempts": 1,
-      "first_deferred_utc": "2026-12-15T22:29:41Z",
-      "last_deferred_utc": "2026-12-15T22:29:41Z",
       "city": "Bellevue"
     }
   }
