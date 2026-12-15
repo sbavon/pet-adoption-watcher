@@ -1411,5 +1411,43 @@
       "first_seen_utc": "2026-12-15T02:29:42Z",
       "city": "Bellevue"
     }
+  },
+  "pending": {
+    "petsmart_charities_eastside:50336893": {
+      "source_id": "petsmart_charities_eastside",
+      "pet_id": "50336893",
+      "name": "Stuffing",
+      "attempts": 1,
+      "first_deferred_utc": "2026-12-15T05:29:39Z",
+      "last_deferred_utc": "2026-12-15T05:29:39Z",
+      "city": "Woodinville"
+    },
+    "petsmart_charities_eastside:50336894": {
+      "source_id": "petsmart_charities_eastside",
+      "pet_id": "50336894",
+      "name": "Cranberry Sauce",
+      "attempts": 1,
+      "first_deferred_utc": "2026-12-15T05:29:39Z",
+      "last_deferred_utc": "2026-12-15T05:29:39Z",
+      "city": "Woodinville"
+    },
+    "petsmart_charities_eastside:50336895": {
+      "source_id": "petsmart_charities_eastside",
+      "pet_id": "50336895",
+      "name": "Green Bean",
+      "attempts": 1,
+      "first_deferred_utc": "2026-12-15T05:29:39Z",
+      "last_deferred_utc": "2026-12-15T05:29:39Z",
+      "city": "Woodinville"
+    },
+    "petsmart_charities_eastside:50336898": {
+      "source_id": "petsmart_charities_eastside",
+      "pet_id": "50336898",
+      "name": "Yams",
+      "attempts": 1,
+      "first_deferred_utc": "2026-12-15T05:29:39Z",
+      "last_deferred_utc": "2026-12-15T05:29:39Z",
+      "city": "Woodinville"
+    }
   }
 }
