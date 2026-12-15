@@ -747,6 +747,54 @@
       "first_seen_utc": "2026-12-11T21:29:51Z",
       "city": "Woodinville"
     },
+    "petsmart_charities_eastside:50336893": {
+      "source_id": "petsmart_charities_eastside",
+      "pet_id": "50336893",
+      "name": "Stuffing",
+      "age_text": "Kitten",
+      "color": "other",
+      "url": "https://www.adoptapet.com/pet/50336893",
+      "has_photo": true,
+      "photo_url": "https://media.adoptapet.com/image/upload/d_Fallback-Photo_Cat-v3.png/c_auto,g_auto,w_135,ar_27:28,dpr_2/f_auto,q_auto/1359401143",
+      "first_seen_utc": "2026-12-15T06:29:40Z",
+      "city": "Woodinville"
+    },
+    "petsmart_charities_eastside:50336894": {
+      "source_id": "petsmart_charities_eastside",
+      "pet_id": "50336894",
+      "name": "Cranberry Sauce",
+      "age_text": "Kitten",
+      "color": "other",
+      "url": "https://www.adoptapet.com/pet/50336894",
+      "has_photo": true,
+      "photo_url": "https://media.adoptapet.com/image/upload/d_Fallback-Photo_Cat-v3.png/c_auto,g_auto,w_135,ar_27:28,dpr_2/f_auto,q_auto/1359401157",
+      "first_seen_utc": "2026-12-15T06:29:40Z",
+      "city": "Woodinville"
+    },
+    "petsmart_charities_eastside:50336895": {
+      "source_id": "petsmart_charities_eastside",
+      "pet_id": "50336895",
+      "name": "Green Bean",
+      "age_text": "Kitten",
+      "color": "other",
+      "url": "https://www.adoptapet.com/pet/50336895",
+      "has_photo": true,
+      "photo_url": "https://media.adoptapet.com/image/upload/d_Fallback-Photo_Cat-v3.png/c_auto,g_auto,w_135,ar_27:28,dpr_2/f_auto,q_auto/1359401146",
+      "first_seen_utc": "2026-12-15T06:29:40Z",
+      "city": "Woodinville"
+    },
+    "petsmart_charities_eastside:50336898": {
+      "source_id": "petsmart_charities_eastside",
+      "pet_id": "50336898",
+      "name": "Yams",
+      "age_text": "Kitten",
+      "color": "other",
+      "url": "https://www.adoptapet.com/pet/50336898",
+      "has_photo": true,
+      "photo_url": "https://media.adoptapet.com/image/upload/d_Fallback-Photo_Cat-v3.png/c_auto,g_auto,w_135,ar_27:28,dpr_2/f_auto,q_auto/1359401191",
+      "first_seen_utc": "2026-12-15T06:29:40Z",
+      "city": "Woodinville"
+    },
     "seattle_animal_shelter:61682142": {
       "source_id": "seattle_animal_shelter",
       "pet_id": "61682142",
@@ -1410,44 +1458,6 @@
       "photo_url": null,
       "first_seen_utc": "2026-12-15T02:29:42Z",
       "city": "Bellevue"
-    }
-  },
-  "pending": {
-    "petsmart_charities_eastside:50336893": {
-      "source_id": "petsmart_charities_eastside",
-      "pet_id": "50336893",
-      "name": "Stuffing",
-      "attempts": 1,
-      "first_deferred_utc": "2026-12-15T05:29:39Z",
-      "last_deferred_utc": "2026-12-15T05:29:39Z",
-      "city": "Woodinville"
-    },
-    "petsmart_charities_eastside:50336894": {
-      "source_id": "petsmart_charities_eastside",
-      "pet_id": "50336894",
-      "name": "Cranberry Sauce",
-      "attempts": 1,
-      "first_deferred_utc": "2026-12-15T05:29:39Z",
-      "last_deferred_utc": "2026-12-15T05:29:39Z",
-      "city": "Woodinville"
-    },
-    "petsmart_charities_eastside:50336895": {
-      "source_id": "petsmart_charities_eastside",
-      "pet_id": "50336895",
-      "name": "Green Bean",
-      "attempts": 1,
-      "first_deferred_utc": "2026-12-15T05:29:39Z",
-      "last_deferred_utc": "2026-12-15T05:29:39Z",
-      "city": "Woodinville"
-    },
-    "petsmart_charities_eastside:50336898": {
-      "source_id": "petsmart_charities_eastside",
-      "pet_id": "50336898",
-      "name": "Yams",
-      "attempts": 1,
-      "first_deferred_utc": "2026-12-15T05:29:39Z",
-      "last_deferred_utc": "2026-12-15T05:29:39Z",
-      "city": "Woodinville"
     }
   }
 }
