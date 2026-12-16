@@ -1245,6 +1245,18 @@
       "first_seen_utc": "2026-12-05T19:50:25Z",
       "city": "Bellevue"
     },
+    "seattle_humane:62132964": {
+      "source_id": "seattle_humane",
+      "pet_id": "62132964",
+      "name": "Yam",
+      "age_text": "13 weeks old",
+      "color": "black",
+      "url": "https://www.seattlehumane.org/pet-detail?pet=62132964",
+      "has_photo": true,
+      "photo_url": "https://g.petango.com/photos/337/92cc6825-52be-4858-8525-db0e579a456f.jpg",
+      "first_seen_utc": "2026-12-16T22:29:41Z",
+      "city": "Bellevue"
+    },
     "seattle_humane:62134683": {
       "source_id": "seattle_humane",
       "pet_id": "62134683",
