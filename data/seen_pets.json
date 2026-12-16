@@ -855,6 +855,18 @@
       "first_seen_utc": "2026-12-16T07:29:49Z",
       "city": "Woodinville"
     },
+    "petsmart_charities_eastside:50358532": {
+      "source_id": "petsmart_charities_eastside",
+      "pet_id": "50358532",
+      "name": "Kimchi",
+      "age_text": "Kitten",
+      "color": "other",
+      "url": "https://www.adoptapet.com/pet/50358532",
+      "has_photo": true,
+      "photo_url": "https://media.adoptapet.com/image/upload/d_Fallback-Photo_Cat-v3.png/c_auto,g_auto,w_135,ar_27:28,dpr_2/f_auto,q_auto/1359801717",
+      "first_seen_utc": "2026-12-16T21:29:44Z",
+      "city": "Woodinville"
+    },
     "seattle_animal_shelter:61682142": {
       "source_id": "seattle_animal_shelter",
       "pet_id": "61682142",
@@ -1554,17 +1566,6 @@
       "photo_url": null,
       "first_seen_utc": "2026-12-15T02:29:42Z",
       "city": "Bellevue"
-    }
-  },
-  "pending": {
-    "petsmart_charities_eastside:50358532": {
-      "source_id": "petsmart_charities_eastside",
-      "pet_id": "50358532",
-      "name": "Kimchi",
-      "attempts": 1,
-      "first_deferred_utc": "2026-12-16T20:29:39Z",
-      "last_deferred_utc": "2026-12-16T20:29:39Z",
-      "city": "Woodinville"
     }
   }
 }
