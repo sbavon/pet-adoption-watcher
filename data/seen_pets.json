@@ -1543,5 +1543,16 @@
       "first_seen_utc": "2026-12-15T02:29:42Z",
       "city": "Bellevue"
     }
+  },
+  "pending": {
+    "petsmart_charities_eastside:50351741": {
+      "source_id": "petsmart_charities_eastside",
+      "pet_id": "50351741",
+      "name": "Deck the Halls",
+      "attempts": 1,
+      "first_deferred_utc": "2026-12-16T06:29:38Z",
+      "last_deferred_utc": "2026-12-16T06:29:38Z",
+      "city": "Woodinville"
+    }
   }
 }
