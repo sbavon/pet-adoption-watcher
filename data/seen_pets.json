@@ -999,6 +999,42 @@
       "first_seen_utc": "2026-12-11T03:29:43Z",
       "city": "Seattle"
     },
+    "seattle_animal_shelter:62249635": {
+      "source_id": "seattle_animal_shelter",
+      "pet_id": "62249635",
+      "name": "Andalusite",
+      "age_text": "8 weeks old",
+      "color": "brown",
+      "url": "https://24petconnect.com/DetailsMain/PP6177/62249635",
+      "has_photo": true,
+      "photo_url": "https://g.petango.com/photos/2681/485d22e9-0390-4b61-8e85-2b9c71c66523.jpg",
+      "first_seen_utc": "2026-12-19T03:29:47Z",
+      "city": "Seattle"
+    },
+    "seattle_animal_shelter:62249636": {
+      "source_id": "seattle_animal_shelter",
+      "pet_id": "62249636",
+      "name": "Sphalerite",
+      "age_text": "8 weeks old",
+      "color": "brown",
+      "url": "https://24petconnect.com/DetailsMain/PP6177/62249636",
+      "has_photo": true,
+      "photo_url": "https://g.petango.com/photos/2681/6ef58779-2b78-4e2d-a363-30733913d093.jpg",
+      "first_seen_utc": "2026-12-19T03:29:47Z",
+      "city": "Seattle"
+    },
+    "seattle_animal_shelter:62249637": {
+      "source_id": "seattle_animal_shelter",
+      "pet_id": "62249637",
+      "name": "Celestite",
+      "age_text": "5 months old",
+      "color": "white and grey",
+      "url": "https://24petconnect.com/DetailsMain/PP6177/62249637",
+      "has_photo": true,
+      "photo_url": "https://g.petango.com/photos/2681/4d3f8cdd-18b9-4539-bea9-cbd08b9384c9.jpg",
+      "first_seen_utc": "2026-12-19T03:29:47Z",
+      "city": "Seattle"
+    },
     "seattle_humane:61490131": {
       "source_id": "seattle_humane",
       "pet_id": "61490131",
