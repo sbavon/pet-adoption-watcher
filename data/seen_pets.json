@@ -927,6 +927,18 @@
       "first_seen_utc": "2026-12-18T22:29:48Z",
       "city": "Bellevue"
     },
+    "petsmart_charities_eastside:50400982": {
+      "source_id": "petsmart_charities_eastside",
+      "pet_id": "50400982",
+      "name": "Birdie",
+      "age_text": "Young",
+      "color": "other",
+      "url": "https://www.adoptapet.com/pet/50400982",
+      "has_photo": true,
+      "photo_url": "https://media.adoptapet.com/image/upload/d_Fallback-Photo_Cat-v3.png/c_auto,g_auto,w_135,ar_27:28,dpr_2/f_auto,q_auto/1360674493",
+      "first_seen_utc": "2026-12-20T05:29:44Z",
+      "city": "Bellevue"
+    },
     "seattle_animal_shelter:61682142": {
       "source_id": "seattle_animal_shelter",
       "pet_id": "61682142",
@@ -1793,17 +1805,6 @@
       "has_photo": true,
       "photo_url": "https://g.petango.com/photos/337/8e28ef48-9182-4f96-8444-30f407bb2068.jpg",
       "first_seen_utc": "2026-12-18T03:29:48Z",
-      "city": "Bellevue"
-    }
-  },
-  "pending": {
-    "petsmart_charities_eastside:50400982": {
-      "source_id": "petsmart_charities_eastside",
-      "pet_id": "50400982",
-      "name": "Birdie",
-      "attempts": 1,
-      "first_deferred_utc": "2026-12-20T04:30:01Z",
-      "last_deferred_utc": "2026-12-20T04:30:01Z",
       "city": "Bellevue"
     }
   }
