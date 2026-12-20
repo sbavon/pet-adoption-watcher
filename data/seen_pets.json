@@ -1795,5 +1795,16 @@
       "first_seen_utc": "2026-12-18T03:29:48Z",
       "city": "Bellevue"
     }
+  },
+  "pending": {
+    "petsmart_charities_eastside:50400982": {
+      "source_id": "petsmart_charities_eastside",
+      "pet_id": "50400982",
+      "name": "Birdie",
+      "attempts": 1,
+      "first_deferred_utc": "2026-12-20T04:30:01Z",
+      "last_deferred_utc": "2026-12-20T04:30:01Z",
+      "city": "Bellevue"
+    }
   }
 }
