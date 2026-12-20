@@ -1059,6 +1059,18 @@
       "first_seen_utc": "2026-12-11T03:29:43Z",
       "city": "Seattle"
     },
+    "seattle_animal_shelter:62238130": {
+      "source_id": "seattle_animal_shelter",
+      "pet_id": "62238130",
+      "name": "Hot Chocolate",
+      "age_text": "10 months old",
+      "color": "brown and white",
+      "url": "https://24petconnect.com/DetailsMain/PP6177/62238130",
+      "has_photo": true,
+      "photo_url": "https://g.petango.com/photos/2681/b9037a2f-9ef4-4f8f-b8c5-498d5969e844.jpg",
+      "first_seen_utc": "2026-12-20T22:29:43Z",
+      "city": "Seattle"
+    },
     "seattle_animal_shelter:62249635": {
       "source_id": "seattle_animal_shelter",
       "pet_id": "62249635",
