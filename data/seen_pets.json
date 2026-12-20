@@ -855,6 +855,30 @@
       "first_seen_utc": "2026-12-15T22:29:41Z",
       "city": "Woodinville"
     },
+    "petsmart_charities_eastside:50351544": {
+      "source_id": "petsmart_charities_eastside",
+      "pet_id": "50351544",
+      "name": "Robi",
+      "age_text": "Young",
+      "color": "other",
+      "url": "https://www.adoptapet.com/pet/50351544",
+      "has_photo": true,
+      "photo_url": "https://media.adoptapet.com/image/upload/d_Fallback-Photo_Cat-v3.png/c_auto,g_auto,w_135,ar_27:28,dpr_2/f_auto,q_auto/1360635491",
+      "first_seen_utc": "2026-12-20T01:29:43Z",
+      "city": "Bellevue"
+    },
+    "petsmart_charities_eastside:50351553": {
+      "source_id": "petsmart_charities_eastside",
+      "pet_id": "50351553",
+      "name": "Luna",
+      "age_text": "Young",
+      "color": "other",
+      "url": "https://www.adoptapet.com/pet/50351553",
+      "has_photo": true,
+      "photo_url": "https://media.adoptapet.com/image/upload/d_Fallback-Photo_Cat-v3.png/c_auto,g_auto,w_135,ar_27:28,dpr_2/f_auto,q_auto/1360635493",
+      "first_seen_utc": "2026-12-20T01:29:43Z",
+      "city": "Bellevue"
+    },
     "petsmart_charities_eastside:50351741": {
       "source_id": "petsmart_charities_eastside",
       "pet_id": "50351741",
@@ -1769,26 +1793,6 @@
       "has_photo": true,
       "photo_url": "https://g.petango.com/photos/337/8e28ef48-9182-4f96-8444-30f407bb2068.jpg",
       "first_seen_utc": "2026-12-18T03:29:48Z",
-      "city": "Bellevue"
-    }
-  },
-  "pending": {
-    "petsmart_charities_eastside:50351544": {
-      "source_id": "petsmart_charities_eastside",
-      "pet_id": "50351544",
-      "name": "Robi",
-      "attempts": 1,
-      "first_deferred_utc": "2026-12-20T00:29:53Z",
-      "last_deferred_utc": "2026-12-20T00:29:53Z",
-      "city": "Bellevue"
-    },
-    "petsmart_charities_eastside:50351553": {
-      "source_id": "petsmart_charities_eastside",
-      "pet_id": "50351553",
-      "name": "Luna",
-      "attempts": 1,
-      "first_deferred_utc": "2026-12-20T00:29:53Z",
-      "last_deferred_utc": "2026-12-20T00:29:53Z",
       "city": "Bellevue"
     }
   }
