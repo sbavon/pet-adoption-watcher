@@ -1119,6 +1119,18 @@
       "first_seen_utc": "2026-12-20T00:29:53Z",
       "city": "Seattle"
     },
+    "seattle_animal_shelter:62254281": {
+      "source_id": "seattle_animal_shelter",
+      "pet_id": "62254281",
+      "name": "Alpha",
+      "age_text": "5 months old",
+      "color": "black and white",
+      "url": "https://24petconnect.com/DetailsMain/PP6177/62254281",
+      "has_photo": true,
+      "photo_url": "https://g.petango.com/photos/2681/6c4fc9c5-cb43-464b-a11e-14d122e62e09.jpg",
+      "first_seen_utc": "2026-12-21T00:29:43Z",
+      "city": "Seattle"
+    },
     "seattle_humane:61490131": {
       "source_id": "seattle_humane",
       "pet_id": "61490131",
