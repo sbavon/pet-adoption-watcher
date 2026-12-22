@@ -1461,6 +1461,18 @@
       "first_seen_utc": "2026-12-05T19:50:25Z",
       "city": "Bellevue"
     },
+    "seattle_humane:62125016": {
+      "source_id": "seattle_humane",
+      "pet_id": "62125016",
+      "name": "Beth",
+      "age_text": "9 months old",
+      "color": "brown",
+      "url": "https://www.seattlehumane.org/pet-detail?pet=62125016",
+      "has_photo": true,
+      "photo_url": "https://g.petango.com/photos/337/29a27327-718d-4af8-b0e9-9ae3fb3fe9bb.jpg",
+      "first_seen_utc": "2026-12-22T20:29:45Z",
+      "city": "Bellevue"
+    },
     "seattle_humane:62132964": {
       "source_id": "seattle_humane",
       "pet_id": "62132964",
@@ -1865,6 +1877,17 @@
       "has_photo": true,
       "photo_url": "https://g.petango.com/photos/337/8e28ef48-9182-4f96-8444-30f407bb2068.jpg",
       "first_seen_utc": "2026-12-18T03:29:48Z",
+      "city": "Bellevue"
+    }
+  },
+  "pending": {
+    "petsmart_charities_eastside:50432678": {
+      "source_id": "petsmart_charities_eastside",
+      "pet_id": "50432678",
+      "name": "MowMow",
+      "attempts": 1,
+      "first_deferred_utc": "2026-12-22T20:29:45Z",
+      "last_deferred_utc": "2026-12-22T20:29:45Z",
       "city": "Bellevue"
     }
   }
