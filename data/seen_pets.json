@@ -987,6 +987,18 @@
       "first_seen_utc": "2026-12-20T20:29:45Z",
       "city": "Bellevue"
     },
+    "petsmart_charities_eastside:50438901": {
+      "source_id": "petsmart_charities_eastside",
+      "pet_id": "50438901",
+      "name": "Poison Ivy",
+      "age_text": "Young",
+      "color": "other",
+      "url": "https://www.adoptapet.com/pet/50438901",
+      "has_photo": true,
+      "photo_url": "https://media.adoptapet.com/image/upload/d_Fallback-Photo_Cat-v3.png/c_auto,g_auto,w_135,ar_27:28,dpr_2/f_auto,q_auto/1361334764",
+      "first_seen_utc": "2026-12-23T06:29:45Z",
+      "city": "Woodinville"
+    },
     "seattle_animal_shelter:61682142": {
       "source_id": "seattle_animal_shelter",
       "pet_id": "61682142",
