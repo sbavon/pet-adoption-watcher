@@ -1059,6 +1059,18 @@
       "first_seen_utc": "2026-12-05T19:50:25Z",
       "city": "Seattle"
     },
+    "seattle_animal_shelter:61974234": {
+      "source_id": "seattle_animal_shelter",
+      "pet_id": "61974234",
+      "name": "Sinclair",
+      "age_text": "8 weeks old",
+      "color": "grey and white",
+      "url": "https://24petconnect.com/DetailsMain/PP6177/61974234",
+      "has_photo": true,
+      "photo_url": "https://g.petango.com/photos/2681/ee0d2ca4-1f9b-4df8-8dca-4c45682db756.jpg",
+      "first_seen_utc": "2026-12-24T01:29:41Z",
+      "city": "Seattle"
+    },
     "seattle_animal_shelter:62165578": {
       "source_id": "seattle_animal_shelter",
       "pet_id": "62165578",
