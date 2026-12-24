@@ -1023,6 +1023,18 @@
       "first_seen_utc": "2026-12-24T03:29:43Z",
       "city": "Bellevue"
     },
+    "petsmart_charities_eastside:50447675": {
+      "source_id": "petsmart_charities_eastside",
+      "pet_id": "50447675",
+      "name": "Molly",
+      "age_text": "Kitten",
+      "color": "other",
+      "url": "https://www.adoptapet.com/pet/50447675",
+      "has_photo": true,
+      "photo_url": "https://media.adoptapet.com/image/upload/d_Fallback-Photo_Cat-v3.png/c_auto,g_auto,w_135,ar_27:28,dpr_2/f_auto,q_auto/1361549334",
+      "first_seen_utc": "2026-12-24T05:29:41Z",
+      "city": "Woodinville"
+    },
     "seattle_animal_shelter:61682142": {
       "source_id": "seattle_animal_shelter",
       "pet_id": "61682142",
@@ -1950,17 +1962,6 @@
       "photo_url": "https://g.petango.com/photos/337/8e28ef48-9182-4f96-8444-30f407bb2068.jpg",
       "first_seen_utc": "2026-12-18T03:29:48Z",
       "city": "Bellevue"
-    }
-  },
-  "pending": {
-    "petsmart_charities_eastside:50447675": {
-      "source_id": "petsmart_charities_eastside",
-      "pet_id": "50447675",
-      "name": "Molly",
-      "attempts": 1,
-      "first_deferred_utc": "2026-12-24T04:29:46Z",
-      "last_deferred_utc": "2026-12-24T04:29:46Z",
-      "city": "Woodinville"
     }
   }
 }
