@@ -987,6 +987,18 @@
       "first_seen_utc": "2026-12-20T20:29:45Z",
       "city": "Bellevue"
     },
+    "petsmart_charities_eastside:50432678": {
+      "source_id": "petsmart_charities_eastside",
+      "pet_id": "50432678",
+      "name": "MowMow",
+      "age_text": "Young",
+      "color": "other",
+      "url": "https://www.adoptapet.com/pet/50432678",
+      "has_photo": true,
+      "photo_url": "https://media.adoptapet.com/image/upload/d_Fallback-Photo_Cat-v3.png/c_auto,g_auto,w_135,ar_27:28,dpr_2/f_auto,q_auto/1361179336",
+      "first_seen_utc": "2026-12-26T19:29:43Z",
+      "city": "Bellevue"
+    },
     "petsmart_charities_eastside:50438901": {
       "source_id": "petsmart_charities_eastside",
       "pet_id": "50438901",
@@ -1973,17 +1985,6 @@
       "has_photo": true,
       "photo_url": "https://g.petango.com/photos/337/8e28ef48-9182-4f96-8444-30f407bb2068.jpg",
       "first_seen_utc": "2026-12-18T03:29:48Z",
-      "city": "Bellevue"
-    }
-  },
-  "pending": {
-    "petsmart_charities_eastside:50432678": {
-      "source_id": "petsmart_charities_eastside",
-      "pet_id": "50432678",
-      "name": "MowMow",
-      "attempts": 1,
-      "first_deferred_utc": "2026-12-26T18:29:44Z",
-      "last_deferred_utc": "2026-12-26T18:29:44Z",
       "city": "Bellevue"
     }
   }
