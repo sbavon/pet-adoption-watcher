@@ -1963,5 +1963,16 @@
       "first_seen_utc": "2026-12-18T03:29:48Z",
       "city": "Bellevue"
     }
+  },
+  "pending": {
+    "petsmart_charities_eastside:50455232": {
+      "source_id": "petsmart_charities_eastside",
+      "pet_id": "50455232",
+      "name": "Kiwi",
+      "attempts": 1,
+      "first_deferred_utc": "2026-12-26T02:29:41Z",
+      "last_deferred_utc": "2026-12-26T02:29:41Z",
+      "city": "Kirkland"
+    }
   }
 }
