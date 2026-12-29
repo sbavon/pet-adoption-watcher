@@ -2083,5 +2083,25 @@
       "first_seen_utc": "2026-12-28T21:29:43Z",
       "city": "Bellevue"
     }
+  },
+  "pending": {
+    "petsmart_charities_eastside:50482950": {
+      "source_id": "petsmart_charities_eastside",
+      "pet_id": "50482950",
+      "name": "Tazo",
+      "attempts": 1,
+      "first_deferred_utc": "2026-12-29T23:29:55Z",
+      "last_deferred_utc": "2026-12-29T23:29:55Z",
+      "city": "Woodinville"
+    },
+    "petsmart_charities_eastside:50482952": {
+      "source_id": "petsmart_charities_eastside",
+      "pet_id": "50482952",
+      "name": "Celestial",
+      "attempts": 1,
+      "first_deferred_utc": "2026-12-29T23:29:55Z",
+      "last_deferred_utc": "2026-12-29T23:29:55Z",
+      "city": "Woodinville"
+    }
   }
 }
