@@ -1299,6 +1299,18 @@
       "first_seen_utc": "2026-12-21T00:29:43Z",
       "city": "Seattle"
     },
+    "seattle_animal_shelter:62287045": {
+      "source_id": "seattle_animal_shelter",
+      "pet_id": "62287045",
+      "name": "Pelula",
+      "age_text": "9 months old",
+      "color": "black",
+      "url": "https://24petconnect.com/DetailsMain/PP6177/62287045",
+      "has_photo": true,
+      "photo_url": "https://g.petango.com/photos/2681/d8677502-1699-430e-a26b-84f32dee0161.jpg",
+      "first_seen_utc": "2026-12-30T02:29:40Z",
+      "city": "Seattle"
+    },
     "seattle_humane:61490131": {
       "source_id": "seattle_humane",
       "pet_id": "61490131",
